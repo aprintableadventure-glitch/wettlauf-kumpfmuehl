@@ -68,6 +68,20 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      // Abstimmung über das nächste Ziel nach Rom. Pro Person und Monat ein Dokument "<YYYY-MM>_<person>".
+      match /votes/{voteId} {
+        allow read: if codeOk(code);
+        allow create, update: if codeOk(code) && small()
+          && voteId.size() <= 220
+          && voteId.matches('[0-9]{4}-[0-9]{2}_[a-z0-9_]+')
+          && d().month is string && d().month.matches('[0-9]{4}-[0-9]{2}')
+          && voteId.matches(d().month + '_.*')
+          && nameOk(d().who)
+          && d().choice is string && d().choice.size() <= 30
+          && optStr('by', 40) && optNum('at');
+        allow delete: if false;
+      }
+
       // NEU: Duelle. Anlegen nur als "open"; danach darf sich nur noch der Status ändern
       // (open -> accepted / declined / withdrawn). Löschen ist nicht erlaubt.
       match /bets/{betId} {
