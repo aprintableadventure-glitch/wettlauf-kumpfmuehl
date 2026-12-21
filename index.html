@@ -554,6 +554,11 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .saved{text-align:left;display:grid;gap:5px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#10b981 12%,var(--card));border:1px solid color-mix(in srgb,#10b981 35%,transparent);animation:vin .5s;font-size:14px;margin-top:6px}
 .saved .sc{display:inline-flex;align-items:center;gap:3px;color:var(--mute);font-size:13px}.saved svg{width:14px;height:14px}
 .news ul{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;text-align:left}.news li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--c-bl) 8%,var(--card));animation:vin .4s backwards;animation-delay:calc(var(--i)*60ms)}.news li span{font-size:24px}.news b{display:block}.news small{color:var(--mute)}
+.qzt,.qzd{position:absolute;top:6px;right:6px;z-index:3;font-size:12px;font-weight:800;padding:3px 7px;border-radius:99px;background:#fff;color:#7c3aed;box-shadow:0 2px 6px rgb(0 0 0/.2);cursor:pointer;animation:pulse2 2s ease-in-out infinite}.qzd{animation:none;background:rgb(255 255 255/.85);cursor:default}
+.quiz .qzh{display:flex;gap:12px;align-items:center}.qzh>span{font-size:46px}.qzh small{color:var(--mute);font-weight:600}.qzh h2{margin:2px 0 0;font-size:22px;display:block}.qzh h2::after{display:none}
+.qza{display:grid;gap:8px;margin:16px 0 8px}.qzb{font:600 16px Barlow,sans-serif;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;transition:transform .12s,background .2s}
+.qzb:not(:disabled):hover{transform:translateX(3px);border-color:#8b5cf6}.qzb.right{background:color-mix(in srgb,#10b981 22%,var(--card));border-color:#10b981}.qzb.wrong{background:color-mix(in srgb,#ef4444 18%,var(--card));border-color:#ef4444;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -1053,7 +1058,7 @@ const titleOf=k=>IT[eqOf(k)?.title]?.n||'Neuling';
 function wallet(k){
  const p=ctx?.ppl[k],prof=profiles[k];
  const bossWon=GS.boss?.won[k]||[];
- const qc=GS.qs?.[k]?.coins||0,earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc;
+ const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc;
  const S=GS.sp?.[k],Bt=GS.bt?.[k]||{net:0,res:0},spinC=S?.coins||0,spinI=S?.items||new Set();
  const bought=(prof?.owned||[]).filter(i=>IT[i]&&!spinI.has(i)),owned=new Set([...bought,...spinI]);
  const spent=bought.reduce((s,i)=>s+IT[i].p,0);
@@ -1079,7 +1084,7 @@ function renderShop(){
 async function saveProf(k,mut){
  if(!db)return;
  const cur=profiles[k]||{name:ctx?.ppl[k]?.who||$('who').value.trim(),owned:[],eq:{}};
- const next={name:cur.name,owned:[...(cur.owned||[])],eq:{...(cur.eq||{})}};if(Number.isFinite(cur.goal))next.goal=cur.goal;
+ const next={name:cur.name,owned:[...(cur.owned||[])],eq:{...(cur.eq||{})}};if(Number.isFinite(cur.goal))next.goal=cur.goal;if(cur.quiz&&typeof cur.quiz==='object')next.quiz={...cur.quiz};
  mut(next);if(me)next.by=me;next.at=Date.now();
  try{await db.doc('profiles/'+pid(k)).set(next);try{localStorage.setItem('wk-name',$('who').value.trim())}catch(x){}}
  catch(err){$('shopMsg').textContent='Speichern ging nicht: '+(err.message||err)}
@@ -1478,8 +1483,41 @@ function scene(r){
 }
 const cardId=c=>pid(key(c[0]));let NEXTC=null;
 const album=k=>{const v=GS.ppl[k]?GS.ppl[k].list.reduce((s,e)=>s+pts(e),0):0;return {v,got:CARDS.filter(c=>v>0&&v>=c[1])}};
+// ===== Album-Quiz: eine Frage pro Karte, ein Versuch, richtig = Münzen =====
+const QUIZ_C=15;
+const QUIZ={'Kumpfmühl':['Seit wann ist die Regensburger Altstadt UNESCO-Welterbe?','2006','1990','2015'],
+ 'Freising':['Was steht in Freising und gilt als das älteste seiner Art?','Eine Brauerei','Eine Brezelbäckerei','Ein Biergarten'],
+ 'München':['Was war das allererste Oktoberfest 1810?','Ein Pferderennen','Eine Bierprobe','Ein Trachtenumzug'],
+ 'Rosenheim':['Welche Fernsehserie spielt in Rosenheim?','Die Rosenheim-Cops','Der Bergdoktor','Hubert und Staller'],
+ 'Kufstein':['Was spielt jeden Mittag auf der Festung Kufstein?','Die Heldenorgel','Eine Blaskapelle','Ein Glockenspiel'],
+ 'Innsbruck':['Wie oft war Innsbruck Gastgeber Olympischer Winterspiele?','Zweimal','Einmal','Dreimal'],
+ 'Brenner':['Wie hoch liegt der Brennerpass ungefähr?','1.370 m','2.100 m','950 m'],
+ 'Brixen':['Wann wurde Brixen zum ersten Mal erwähnt?','901','1250','1492'],
+ 'Bozen':['Wer liegt gut gekühlt im Museum in Bozen?','Ötzi','Kaiser Karl','Ein Mammut'],
+ 'Trient':['Wie lange tagte das Konzil von Trient?','18 Jahre','3 Monate','7 Jahre'],
+ 'Verona':['Was gibt es jeden Sommer in der Arena di Verona?','Oper','Gladiatorenkämpfe','Fußball'],
+ 'Modena':['Welcher berühmte Sänger wurde in Modena geboren?','Luciano Pavarotti','Andrea Bocelli','Adriano Celentano'],
+ 'Bologna':['Was bestellt man in Bologna statt Spaghetti Bolognese?','Tagliatelle al ragù','Pizza Bolognese','Penne all’arrabbiata'],
+ 'Florenz':['Wie viele Stufen führen auf Brunelleschis Domkuppel?','463','120','1.024'],
+ 'Monteriggioni':['In welchem Werk kommt Monteriggioni vor?','Dantes Göttliche Komödie','Romeo und Julia','Pinocchio'],
+ 'Siena':['Wie lange dauert das Pferderennen Palio ungefähr?','90 Sekunden','10 Minuten','Eine Stunde'],
+ 'Bolsena':['Was ist der Lago di Bolsena?','Ein Vulkansee','Ein Stausee','Ein Salzsee'],
+ 'Viterbo':['Wie lange dauerte die längste Papstwahl in Viterbo?','Fast drei Jahre','Drei Tage','Drei Monate'],
+ 'Rom':['Wer bekommt die Münzen aus dem Trevi-Brunnen?','Die Caritas','Die Stadtkasse','Das Kolosseum']};
+const quizOf=k=>{const q=profiles[k]?.quiz;return q&&typeof q==='object'&&!Array.isArray(q)?q:{}};
+const quizCoins=k=>{const q=quizOf(k),gs=new Set(album(k).got.map(cardId));return Object.entries(q).filter(([id,v])=>v===1&&gs.has(id)).length*QUIZ_C};
+function openQuiz(id){const c=CARDS.find(x=>cardId(x)===id),k=myKey();if(!c||!QUIZ[c[0]]||!GS.ppl?.[k]||id in quizOf(k))return;
+ const [q,...ans]=QUIZ[c[0]],h=hashS(id+k),order=[0,1,2].sort((a,b)=>((h>>(a*3))&7)-((h>>(b*3))&7)||a-b);
+ modal(`<div class="quiz"><div class="qzh"><span>${c[2]}</span><div><small>Album-Quiz · ${esc(c[0])}</small><h2>${esc(q)}</h2></div></div><div class="qza">${order.map(i=>`<button type="button" class="qzb" data-qa="${i}">${esc(ans[i])}</button>`).join('')}</div><p class="note">Nur ein Versuch! Richtig gibt ${QUIZ_C} Münzen. Tipp: Die Antwort steht auf der Rückseite der Karte.</p></div>`,'quizpop',d=>{
+  d.addEventListener('click',async e=>{const b=e.target.closest('[data-qa]');if(!b||d.dataset.done)return;d.dataset.done=1;const ok=b.dataset.qa==='0';
+   d.querySelectorAll('[data-qa]').forEach(x=>{x.disabled=true;if(x.dataset.qa==='0')x.classList.add('right')});if(!ok)b.classList.add('wrong');
+   d.querySelector('.note').innerHTML=ok?`<b>Richtig! +${QUIZ_C} Münzen</b> 🎉`:`Leider falsch. Richtig ist: <b>${esc(ans[0])}</b>.`;
+   if(ok){sfx('coin');confetti(b,40)}else sfx('boo');
+   await saveProf(k,p=>{p.quiz={...quizOf(k),[id]:ok?1:0}});setTimeout(()=>{d.open&&d.close()},ok?1800:2600)})})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-quiz]');if(!t)return;e.preventDefault();e.stopPropagation();openQuiz(t.dataset.quiz)},true);
+const quizBadge=c=>{const k=myKey(),id=cardId(c),q=quizOf(k);if(!QUIZ[c[0]]||!GS.ppl?.[k])return '';return id in q?`<span class="qzd" title="${q[id]===1?'Quiz richtig':'Quiz falsch'}">${q[id]===1?'✅':'❌'}</span>`:`<span class="qzt" data-quiz="${id}" role="button" tabindex="0" title="Quizfrage zu ${esc(c[0])}">❓ +${QUIZ_C}</span>`};
 const cardHtml=(c,ok,v,i=0)=>{const [n,km,em,r,fact]=c,[rn,rc]=REG[r];
- return ok?`<button type="button" class="card" style="--rc:${rc};--i:${i}" aria-label="${esc(n)}: Karte umdrehen"><span class="in"><span class="fr">${scene(r)}<span class="cem">${em}</span><span class="cn"><b>${esc(n)}</b><small>km ${km} · ${rn}</small></span><span class="shine"></span></span><span class="bk"><b>${em} ${esc(n)}</b><span>${esc(fact)}</span><small>km ${km}</small></span></span></button>`
+ return ok?`<button type="button" class="card" style="--rc:${rc};--i:${i}" aria-label="${esc(n)}: Karte umdrehen"><span class="in"><span class="fr">${scene(r)}<span class="cem">${em}</span><span class="cn"><b>${esc(n)}</b><small>km ${km} · ${rn}</small></span><span class="shine"></span>${quizBadge(c)}</span><span class="bk"><b>${em} ${esc(n)}</b><span>${esc(fact)}</span><small>km ${km}</small></span></span></button>`
  :`<div class="card lock${c===NEXTC?' next':''}" style="--rc:${rc};--i:${i}"><span class="in"><span class="fr"><span class="q">?</span><span class="cn"><b>${esc(n)}</b><small>noch ${fmt(Math.max(.1,km-v))} km</small></span></span></span></div>`};
 function renderAlbum(){
  const k=myKey(),ppl=GS.ppl;
@@ -2077,7 +2115,7 @@ render();
  db=d;
  db.doc('settings/main').onSnapshot(s=>{const d=s.exists?s.data():{},ok=v=>Number(v)>0&&Number(v)<=10;FX={run:1,jog:ok(d.jogFactor)?Number(d.jogFactor):DEF.jog,row:ok(d.rowFactor)?Number(d.rowFactor):DEF.row,bike:ok(d.bikeFactor)?Number(d.bikeFactor):DEF.bike,swim:ok(d.swimFactor)?Number(d.swimFactor):DEF.swim};render()},()=>{});
  db.collection('profiles').onSnapshot(s=>{
-  const m={};for(const x of s.docs){const d=x.data();if(typeof d.name==='string'&&d.name.trim())m[key(d.name)]={name:d.name,owned:Array.isArray(d.owned)?d.owned.filter(i=>typeof i==='string'):[],eq:d.eq&&typeof d.eq==='object'?Object.fromEntries(Object.entries(d.eq).filter(([c,i])=>IT[i]&&IT[i].cat===c)):{}}}
+  const m={};for(const x of s.docs){const d=x.data();if(typeof d.name==='string'&&d.name.trim())m[key(d.name)]={...(Number.isFinite(d.goal)?{goal:d.goal}:{}),...(d.quiz&&typeof d.quiz==='object'&&!Array.isArray(d.quiz)?{quiz:d.quiz}:{}),name:d.name,owned:Array.isArray(d.owned)?d.owned.filter(i=>typeof i==='string'):[],eq:d.eq&&typeof d.eq==='object'?Object.fromEntries(Object.entries(d.eq).filter(([c,i])=>IT[i]&&IT[i].cat===c)):{}}}
   profiles=m;render();
  },()=>{});
  db.collection('spins').onSnapshot(s=>{spins=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));spinErr=null;render()},err=>{spinErr=err||'permission';render()});
