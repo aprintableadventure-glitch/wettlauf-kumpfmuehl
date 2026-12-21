@@ -553,6 +553,7 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .qp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 11px;font:600 13px Barlow,sans-serif;cursor:pointer}.qp.on{background:color-mix(in srgb,var(--c-or) 18%,var(--card));border-color:var(--c-or)}.qp:active{transform:scale(.94)}
 .saved{text-align:left;display:grid;gap:5px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#10b981 12%,var(--card));border:1px solid color-mix(in srgb,#10b981 35%,transparent);animation:vin .5s;font-size:14px;margin-top:6px}
 .saved .sc{display:inline-flex;align-items:center;gap:3px;color:var(--mute);font-size:13px}.saved svg{width:14px;height:14px}
+.news ul{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;text-align:left}.news li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--c-bl) 8%,var(--card));animation:vin .4s backwards;animation-delay:calc(var(--i)*60ms)}.news li span{font-size:24px}.news b{display:block}.news small{color:var(--mute)}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -1261,7 +1262,7 @@ function render(){
   <span class="ekr"><button type="button" class="kudo${mine?' on':''}" data-kudo="${esc(e.id)}"${own||!mk||!GS.ppl?.[mk]||kudosErr?' disabled':''} aria-pressed="${mine}" title="${own?'Dein eigener Eintrag':'High-Five geben'}">👏${K.length?` <b>${K.length}</b>`:''}</button><span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span></span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();renderQuick();if(loaded)welcome();checkReview();renderAlbum();checkLevelUp();checkBadges();checkKudos();
+ ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();renderQuick();if(loaded)welcome();checkReview();if(loaded)news();renderAlbum();checkLevelUp();checkBadges();checkKudos();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)}, 1 km Rudern als ${fmt(FX.row)}, 1 km Fahrrad als ${fmt(FX.bike)} und 1 km Schwimmen als ${fmt(FX.swim)} Punkte. Die Faktoren gleichen grob aus, wie anstrengend ein Kilometer ist: Auf dem Rudergerät kommt man etwa doppelt so weit wie zu Fuß, mit dem Rad gut dreimal so weit, und 1 km Schwimmen ist ungefähr so anstrengend wie 4 km Laufen. Die Ranglisten für die einzelnen Sportarten zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -2009,6 +2010,11 @@ function welcome(force){
 }
 document.addEventListener('submit',e=>{if(e.target.id!=='welF')return;e.preventDefault();const n=$('welName').value.trim();if(!n)return;$('who').value=n;try{localStorage.setItem('wk-name',n)}catch(x){}$('who').dispatchEvent(new Event('input',{bubbles:true}));e.target.closest('dialog').close();sfx('tada');confetti($('hero'),50);toast(`Hallo ${n}! 👋`)});
 document.addEventListener('click',async e=>{if(e.target.id!=='instBtn'||!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(x){}instEvt=null;e.target.closest('.winst')?.remove()});
+// Neuigkeiten für bekannte Mitspieler (einmal pro Gerät und Version)
+const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustier-Laune','Dein Haustier freut sich, wenn du aktiv bist.'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
+function news(){if(!loaded||!myKey()||LS.get('wk-news')===NEWS_V)return;const first=!LS.get('wk-welcome')&&!LS.get('wk-news');LS.set('wk-news',NEWS_V);if(first&&!GS.ppl?.[myKey()])return;
+ pop(`<div class="news"><h2>Neu in der App ✨</h2><p class="note">Über Nacht ist einiges dazugekommen:</p><ul>${NEWS.map(([e,t,d],i)=>`<li style="--i:${i}"><span>${e}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ul><button class="go" data-close data-go2="sec-quest">Zu den Aufgaben</button></div>`,'news')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(!b)return;setTimeout(()=>$(b.dataset.go2)?.scrollIntoView({behavior:calm.matches?'auto':'smooth'}),300)});
 // neue Abzeichen feiern (einmal pro Gerät)
 function checkBadges(){
  const k=myKey(),p=GS.ppl?.[k];if(!loaded||!p)return;
