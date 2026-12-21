@@ -464,7 +464,16 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 
 /* ===== Aufgaben ===== */
 .s-quest{--sc:#10b981;--d:2}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.qbox.qg{--qc:#10b981;text-align:center;display:flex;flex-direction:column;gap:6px}.qg .qh{text-align:left}
+.gring{position:relative;width:150px;margin:6px auto 0;color:var(--ink)}.gring svg{width:100%;display:block}.gring>div{position:absolute;inset:0;display:grid;place-content:center}
+.gring b{font:800 34px/1 "Barlow Condensed",sans-serif}.gring small{font-size:12px;color:var(--mute)}
+.garc{transition:stroke-dasharray .8s cubic-bezier(.3,1.4,.5,1)}.qg.won .gring{animation:pop .6s}
+.gtxt{font-size:14px;margin:4px 0}
+.gset{display:flex;align-items:center;justify-content:center;gap:12px}.gset b{min-width:70px;font-size:18px}
+.gb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;background:color-mix(in srgb,var(--qc) 18%,var(--card));color:var(--ink)}.gb:active{transform:scale(.9)}
+.go.gok{margin-top:6px}
+.s-quest .note svg{width:15px;height:15px;vertical-align:-3px}
 .qbox{border-radius:22px;padding:14px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--qc) 16%,var(--card)),var(--card) 80%);box-shadow:0 6px 16px rgb(0 0 0/.06)}
 .qbox.qd{--qc:#f59e0b}.qbox.qw{--qc:#8b5cf6}
 .qh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.qh h3{margin:0}.qh span{font-size:13px;color:var(--mute)}
@@ -1030,7 +1039,7 @@ function renderShop(){
 async function saveProf(k,mut){
  if(!db)return;
  const cur=profiles[k]||{name:ctx?.ppl[k]?.who||$('who').value.trim(),owned:[],eq:{}};
- const next={name:cur.name,owned:[...(cur.owned||[])],eq:{...(cur.eq||{})}};
+ const next={name:cur.name,owned:[...(cur.owned||[])],eq:{...(cur.eq||{})}};if(Number.isFinite(cur.goal))next.goal=cur.goal;
  mut(next);if(me)next.by=me;next.at=Date.now();
  try{await db.doc('profiles/'+pid(k)).set(next);try{localStorage.setItem('wk-name',$('who').value.trim())}catch(x){}}
  catch(err){$('shopMsg').textContent='Speichern ging nicht: '+(err.message||err)}
@@ -1666,7 +1675,21 @@ function questState(p){
  for(const [w,x] of Object.entries(W)){if(w>tw)continue;const r=evalW(w,x),n=r.filter(z=>z.ok).length;done+=n;coins+=r.reduce((s,z)=>s+(z.ok?z.q.c:0),0)+(n===3?QBONUS_W:0)}
  return {coins,done,today:evalD(today,D[today]),week:evalW(tw,W[tw])};
 }
-let qSeen=null;
+let qSeen=null,goalT=null,goalLocal={};
+// Persönliches Wochenziel (km, alle Sportarten), gespeichert im Profil
+const goalOf=k=>{const g=goalLocal[k]??profiles[k]?.goal;return Number.isFinite(g)&&g>=5&&g<=500?g:null};
+function goalBox(k){
+ const p=GS.ppl?.[k];if(!p)return '';
+ const tw=wk(ymd(new Date())),kmW=w=>p.list.filter(e=>wk(e.day)===w).reduce((s,e)=>s+e.km,0);
+ const g=goalOf(k),now=kmW(tw);
+ const past=[1,2,3,4].map(i=>kmW(addD(tw,-7*i))),sug=Math.max(10,Math.round(past.reduce((a,b)=>a+b,0)/4*1.1/5)*5);
+ if(!g)return `<div class="qbox qg"><div class="qh"><h3>Dein Wochenziel</h3><span>neu</span></div><p class="gtxt">Setz dir ein eigenes Ziel für jede Woche. Wir schlagen ${sug} km vor, etwas mehr als dein Schnitt der letzten Wochen.</p><div class="gset"><button type="button" class="gb" data-goal="${sug-5}" aria-label="5 km weniger">−</button><b>${sug} km</b><button type="button" class="gb" data-goal="${sug+5}" aria-label="5 km mehr">+</button></div><button type="button" class="go gok" data-goal="${sug}">🎯 Ziel festlegen</button></div>`;
+ let st=now>=g?1:0;for(let i=1;i<60;i++){if(kmW(addD(tw,-7*i))>=g)st++;else break}
+ const f=Math.min(1,now/g),R=42,C=2*Math.PI*R;
+ return `<div class="qbox qg${now>=g?' won':''}"><div class="qh"><h3>Dein Wochenziel</h3><span>${st>1?`🔥 ${st} Wochen in Folge`:now>=g?'geschafft!':''}</span></div><div class="gring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="10"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="url(#gGr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)" class="garc"${f>0?'':' stroke-opacity="0"'}/><defs><linearGradient id="gGr"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#18a0c8"/></linearGradient></defs></svg><div><b>${fmt(now)}</b><small>von ${g} km</small></div></div><p class="gtxt">${now>=g?'Ziel erreicht! Alles darüber ist Bonus. 🎉':`Noch ${fmt(g-now)} km bis zum Ziel.`}</p><div class="gset"><button type="button" class="gb" data-goal="${Math.max(5,g-5)}" aria-label="Ziel 5 km kleiner">−</button><b>${g} km</b><button type="button" class="gb" data-goal="${Math.min(500,g+5)}" aria-label="Ziel 5 km größer">+</button></div></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;const k=myKey();if(!GS.ppl?.[k])return;const n=Math.max(5,Math.min(500,+b.dataset.goal));
+ goalLocal[k]=n;sfx('tick');renderQuests();clearTimeout(goalT);goalT=setTimeout(()=>saveProf(k,p=>{p.goal=n}),700)});
 function renderQuests(){
  const el=$('quests');if(!el)return;const k=myKey(),Q=GS.qs?.[k];
  const fresh=x=>({today:dayQs(ymd(new Date())).map(id=>({id,q:QD[id],v:0,t:+QD[id].g({km:0,by:{},sp:new Set()})[1],ok:false})),week:weekQs(wk(ymd(new Date()))).map(id=>({id,q:QW[id],v:0,t:+QW[id].g({days:0,pts:0,sp:new Set(),maxDay:0,prev:0})[1],ok:false}))});
@@ -1676,7 +1699,7 @@ function renderQuests(){
  const row=(x,j)=>{const f=Math.min(1,x.v/x.t);return `<li class="qi${x.ok?' ok':''}" style="--i:${j}"><span class="qic" aria-hidden="true">${x.ok?'✅':x.q.i}</span><div><b>${x.q.n}</b><div class="qbar"><i style="width:${(f*100).toFixed(0)}%"></i></div><small>${x.ok?'Geschafft!':`${fmt(Math.min(x.v,x.t))} / ${fmt(x.t)}`}</small></div><span class="qc">${COIN}${x.q.c}</span></li>`};
  const box=(t,sub,list,bonus,cls)=>{const n=list.filter(x=>x.ok).length;return `<div class="qbox ${cls}"><div class="qh"><h3>${t}</h3><span>${sub}</span></div><ul>${list.map(row).join('')}</ul><div class="qall${n===3?' ok':''}"><span>${n===3?'🎉 Alle drei geschafft!':`Alle drei schaffen: Bonus`}</span><b>${COIN}${bonus}</b><span class="qdots">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span></div></div>`};
  let h=(!k?'<p class="pmsg">Trag oben deinen Namen ein, dann zählen die Aufgaben für dich.</p>':'')
-  +`<div class="qgrid">${box('Heute',`noch ${hrs} Std.`,S.today,QBONUS_D,'qd')}${box('Diese Woche',`noch ${wd} ${wd===1?'Tag':'Tage'}`,S.week,QBONUS_W,'qw')}</div>`
+  +`<div class="qgrid">${k?goalBox(k):''}${box('Heute',`noch ${hrs} Std.`,S.today,QBONUS_D,'qd')}${box('Diese Woche',`noch ${wd} ${wd===1?'Tag':'Tage'}`,S.week,QBONUS_W,'qw')}</div>`
   +(Q?`<p class="note">Bisher ${Q.done} Aufgaben geschafft und damit ${COIN}${fmt(Q.coins)} Münzen verdient. Jeden Tag und jede Woche gibt es neue Aufgaben. Sie zählen automatisch, sobald du Kilometer einträgst.</p>`:'<p class="note">Jeden Tag und jede Woche gibt es neue Aufgaben. Sie zählen automatisch, sobald du Kilometer einträgst, und bringen Münzen für den Shop.</p>');
  setH('quests',h);
  // frisch geschaffte Aufgaben feiern
