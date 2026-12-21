@@ -1105,10 +1105,11 @@ const petKm=k=>(GS.ppl?.[k]?.list||[]).filter(e=>e.day>=PET_SINCE).reduce((a,e)=
 const petStage=k=>{const v=petKm(k);let i=0;while(i<4&&v>=PET_ST[i+1])i++;return i+1};
 const eqOf=k=>profiles[k]?.eq?{...profiles[k].eq,_ps:petStage(k)}:(GS.ppl?.[k]?{_ps:petStage(k)}:undefined);
 const titleOf=k=>IT[eqOf(k)?.title]?.n||'Neuling';
+const START_C=50;
 function wallet(k){
  const p=ctx?.ppl[k],prof=profiles[k];
  const bossWon=GS.boss?.won[k]||[];
- const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k)+planCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc+(GS.tm?.c?.[k]||0);
+ const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k)+planCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc+(GS.tm?.c?.[k]||0)+(p&&p.list.length?START_C:0);
  const S=GS.sp?.[k],Bt=GS.bt?.[k]||{net:0,res:0},spinC=S?.coins||0,spinI=S?.items||new Set();
  const bought=(prof?.owned||[]).filter(i=>IT[i]&&!spinI.has(i)),owned=new Set([...bought,...spinI]);
  const spent=bought.reduce((s,i)=>s+IT[i].p,0);
@@ -1118,7 +1119,7 @@ function renderShop(){
  const k=key($('who').value||''),cat=val('cat');
  if(!k){$('meBox').innerHTML=`${av(null,200)}<p>Trag oben bei „Dein Name“ ein, wer du bist. Dann siehst du hier deine Münzen und kannst einkaufen.</p>`;$('items').innerHTML='';return}
  const w=wallet(k),nm=esc(ctx?.ppl[k]?.who||$('who').value.trim());
- $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''}${w.spinC?` · Glücksrad +${fmt(w.spinC)}`:''}${w.qc?` · Aufgaben, Quiz und Programme +${fmt(w.qc)}`:''}${GS.tm?.c?.[k]?` · Team-Woche +${fmt(GS.tm.c[k])}`:''}${w.betNet?` · Duelle ${w.betNet>0?'+':''}${fmt(w.betNet)}`:''} · ${fmt(w.spent)} ausgegeben${w.reserved?` · ${fmt(w.reserved)} als Einsatz reserviert`:''}</p>`+xpBox(k);
+ const stc=ctx?.ppl[k]?.list.length?START_C:0;$('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${stc?`Startgeschenk ${START_C} · `:''}${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''}${w.spinC?` · Glücksrad +${fmt(w.spinC)}`:''}${w.qc?` · Aufgaben, Quiz und Programme +${fmt(w.qc)}`:''}${GS.tm?.c?.[k]?` · Team-Woche +${fmt(GS.tm.c[k])}`:''}${w.betNet?` · Duelle ${w.betNet>0?'+':''}${fmt(w.betNet)}`:''} · ${fmt(w.spent)} ausgegeben${w.reserved?` · ${fmt(w.reserved)} als Einsatz reserviert`:''}</p>`+xpBox(k);
  document.querySelectorAll('#cats label').forEach(l=>{const c=l.htmlFor.slice(2);l.classList.toggle('hasnew',ITEMS.some(i=>i.cat===c&&isNew(i)&&!w.owned.has(i.id)))});
  $('items').innerHTML=ITEMS.filter(i=>i.cat===cat).map(i=>{
   const ok=reqOk(i.req,w),has=i.p===0?ok:w.owned.has(i.id),on=w.eq[cat]===i.id;
@@ -1400,6 +1401,7 @@ function savedCard(k,doc,streak){
  const P=pts(doc),tot=all.filter(e=>key(e.who)===k).reduce((a,e)=>a+pts(e),0),w=where0(tot);
  const g=goalOf(k),kmW=all.filter(e=>key(e.who)===k&&inW(e)).reduce((a,e)=>a+e.km,0);
  const L=[`<b>✅ Gespeichert: ${fmt(doc.km)} km ${SP[doc.sport]}</b> <span class="sc">+${fmt(P)} Punkte · +${Math.floor(tot)-Math.floor(tot-P)} ${COIN}</span>`];
+ if(!all.some(e=>e.id!==doc.id&&key(e.who)===k))L.push(`🎁 Dein erster Eintrag! Als Startgeschenk gibt es <b>${START_C} Münzen</b> für den Shop.`);
  if(inW(doc)&&rA>=0)L.push(`🏆 Diese Woche Platz <b>${rA+1}</b> von ${after.length}${passed.length?`. Du hast <b>${passed.map(esc).join(', ')}</b> überholt!`:rA===0?'. Ganz vorne! 👑':''}`);
  if(w)L.push(`🗺️ ${w}`);
  if(g)L.push(`🎯 Wochenziel: ${fmt(Math.min(kmW,g))} von ${g} km${kmW>=g?' geschafft! 🎉':''}`);
