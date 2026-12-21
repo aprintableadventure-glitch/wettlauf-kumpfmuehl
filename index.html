@@ -306,6 +306,47 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
 .burst i{position:absolute;left:-3px;top:-150px;width:6px;height:150px;transform-origin:3px 150px;background:linear-gradient(transparent,color-mix(in srgb,var(--c-go) 50%,transparent));border-radius:3px;animation:rays 12s linear infinite}
 .burst i:nth-child(1){rotate:0deg}.burst i:nth-child(2){rotate:30deg}.burst i:nth-child(3){rotate:60deg}.burst i:nth-child(4){rotate:90deg}.burst i:nth-child(5){rotate:120deg}.burst i:nth-child(6){rotate:150deg}.burst i:nth-child(7){rotate:180deg}.burst i:nth-child(8){rotate:210deg}.burst i:nth-child(9){rotate:240deg}.burst i:nth-child(10){rotate:270deg}.burst i:nth-child(11){rotate:300deg}.burst i:nth-child(12){rotate:330deg}
 @keyframes rays{to{transform:rotate(360deg)}}
+
+/* ===== Boss ===== */
+.s-boss{--sc:#8b5cf6;--d:2}
+.bwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.bwrap{grid-template-columns:minmax(0,1fr)}}
+.bfig{position:relative;border-radius:22px;padding:16px 10px 8px;overflow:hidden;background:radial-gradient(circle at 50% 78%,color-mix(in srgb,var(--sc) 26%,var(--card)) 0 30%,transparent 31%),radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c-go) 18%,var(--card)),color-mix(in srgb,var(--sc) 10%,var(--card)) 75%)}
+.bfig::before{content:"✦  ·  ✧   ·  ✦";position:absolute;inset:8px 0 auto;text-align:center;color:color-mix(in srgb,var(--sc) 45%,transparent);letter-spacing:.3em;font-size:14px;animation:twinkle 3s ease-in-out infinite}
+.bstage{max-width:270px;margin:auto}
+.bsvg{width:100%;height:auto;display:block;overflow:visible}
+.bsvg .bbody{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}
+.bsvg .steam{animation:steam 2.2s ease-in-out infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.bsvg .zz{animation:float 2.6s ease-in-out infinite}
+.bsvg .fog{animation:drift 9s ease-in-out infinite alternate}
+.bsvg .kostars{animation:spin 3s linear infinite}
+.bsvg .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bfig.hit .bstage{animation:bhit .7s ease .45s}
+@keyframes bhit{10%,50%,90%{transform:translateX(-9px) rotate(-3deg);filter:brightness(1.7) saturate(1.4)}30%,70%{transform:translateX(9px) rotate(3deg);filter:brightness(1.4)}}
+.dmgf span{position:absolute;left:50%;top:26%;font:800 46px/1 "Barlow Condensed",sans-serif;color:#e23b3b;-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 4px 0 rgb(0 0 0/.15);animation:dmgup 1.8s ease-out .45s both;pointer-events:none}
+@keyframes dmgup{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.25)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
+.ko .bsvg .bbody{animation:none;transform:rotate(-7deg) translateY(4px);filter:saturate(.55) brightness(1.05)}
+.stamp{position:absolute;right:12px;top:16px;rotate:12deg;border:4px solid #e23b3b;color:#e23b3b;font:800 28px/1.1 "Barlow Condensed",sans-serif;padding:2px 12px;border-radius:10px;animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both .2s;background:color-mix(in srgb,var(--card) 75%,transparent);text-transform:uppercase;letter-spacing:.04em}
+@keyframes stamp{from{opacity:0;transform:scale(2.6)}}
+.bmon{font-size:13px;font-weight:700;color:var(--sc);text-transform:uppercase;letter-spacing:.07em}
+.binfo h3{font-size:34px;margin:2px 0 6px}
+.bq{font-style:italic;color:var(--mute);margin:0 0 14px;font-size:15.5px;max-width:62ch}
+.hpl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;margin-bottom:5px}.hpl b{font:800 20px/1 "Barlow Condensed",sans-serif}
+.hpbar{height:22px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;box-shadow:inset 0 2px 4px rgb(0 0 0/.18)}
+.hpbar i{display:block;height:100%;min-width:0;border-radius:99px;background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 55%,#fff),var(--hc));position:relative;transition:width .8s}
+.hpbar i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:5px;border-radius:9px;background:rgb(255 255 255/.45)}
+.hitters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.hitters li{display:flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--sc) 11%,var(--card));border-radius:99px;padding:3px 11px 3px 3px;font-size:14px;animation:slide .4s both;animation-delay:calc(var(--i)*70ms)}
+.hitters .hav{margin-right:0}.hitters .lvb{display:none}.hitters b{font-weight:700}
+.brew{display:flex;align-items:center;gap:12px;border:2px dashed color-mix(in srgb,var(--c-go) 65%,transparent);border-radius:16px;padding:10px 12px;margin-top:12px;font-size:14px;background:color-mix(in srgb,var(--c-go) 9%,transparent)}
+.brew>div:nth-child(2){flex:1}
+.gift{font-size:30px;animation:wobble 2.4s ease-in-out infinite;display:inline-block}
+.brewi .av{border-radius:10px;display:block}
+.tprev.sm{height:auto;font-size:15px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,transparent);display:block;text-align:center;max-width:90px}
+.bhist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bhist span{font-size:12.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.bhist .ok{background:color-mix(in srgb,var(--c-gr) 15%,transparent);color:var(--ink);border-color:transparent}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.deco,.boom{display:none}}
 </style>
 </head>
@@ -362,6 +403,11 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
   <div class="key"><span><i style="background:var(--run)"></i>Walking Pad</span><span><i style="background:var(--jog)"></i>Joggen</span><span><i style="background:var(--row)"></i>Rudergerät</span><span id="fx"></span></div>
  </section>
 
+ <section class="full s-boss" id="sec-boss">
+  <h2><span class="em" aria-hidden="true">👾</span>Boss des Monats</h2>
+  <div id="boss"><p class="empty">Der Boss wärmt sich noch auf …</p></div>
+ </section>
+
  <section class="full s-goal">
   <h2><span class="em" aria-hidden="true">🗺️</span>Wer kommt zuerst in Rom an?</h2>
   <div class="goal">
@@ -403,7 +449,7 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
     <div class="msg" id="shopMsg" role="status"></div>
    </div>
   </div>
-  <p class="note">Münzen verdienst du mit deinen eigenen Punkten (1 Punkt = 1 Münze), dazu 50 für jeden Wochensieg und 25, wenn du in einer Woche die größte Steigerung hattest. Gekauftes bleibt dir. Haustiere laufen neben deinem Avatar her. Jeden Montag kommen neue Teile dazu. Manche Teile gibt es nur für Wochensieger oder wenn du selbst Rom erreicht hast.</p>
+  <p class="note">Münzen verdienst du mit deinen eigenen Punkten (1 Punkt = 1 Münze), dazu 50 für jeden Wochensieg und 25, wenn du in einer Woche die größte Steigerung hattest. Gekauftes bleibt dir. Haustiere laufen neben deinem Avatar her. Jeden Montag kommen neue Teile dazu. Wer beim Boss des Monats mitkämpft und ihn besiegt, bekommt 100 Münzen extra. Manche Teile gibt es nur für Wochensieger oder wenn du selbst Rom erreicht hast, andere nur als Boss-Beute.</p>
  </section>
  <section class="full s-badge">
   <h2><span class="em" aria-hidden="true">🏅</span>Abzeichen</h2>
@@ -508,23 +554,24 @@ const ITEMS=[
  ...it('skin',[...SKIN.map((c,i)=>['skin'+i,'Ton '+(i+1),0,{c}]),['skin-alien','Alien',600,{c:'#7bd389'}]]),
  ...it('hair',[['hr-kurz','Kurz',0],['hr-lang','Lang',0],['hr-glatze','Glatze',0],['hr-zopf','Zopf',40],['hr-dutt','Dutt',50],['hr-locken','Locken',60],['hr-iro','Irokese',120]]),
  ...it('haircol',[['hc-braun','Braun',0,{c:'#5b3a24'}],['hc-schwarz','Schwarz',0,{c:'#1c1c1c'}],['hc-blond','Blond',0,{c:'#e5c36b'}],['hc-rot','Rot',0,{c:'#b5452b'}],['hc-grau','Grau',0,{c:'#a3a3a3'}],['hc-pink','Pink',80,{c:'#ff6fae'}],['hc-blau','Blau',80,{c:'#3b82f6'}]]),
- ...it('shirt',[['sh-blau','T-Shirt blau',0,{c:'#18a0c8'}],['sh-weiss','T-Shirt weiß',0,{c:'#eef2f5'}],['sh-rot','T-Shirt rot',30,{c:'#e23b3b'}],['sh-tank','Tanktop',50,{c:'#1f2937',s:'tank'}],['sh-schwarz','T-Shirt schwarz',60,{c:'#1f2937'}],['sh-pink','T-Shirt pink',100,{c:'#e0457b'}],['sh-trikot','Ringel-Trikot',120,{c:'#0b5d7a',c2:'#fff',s:'stripe'}],['sh-hoodie','Hoodie',180,{c:'#6b7280',s:'hoodie'}],['sh-neon','Laufjacke neon',220,{c:'#c6f432',s:'long'}],['sh-ruder','Ruder-Einteiler',250,{c:'#0b5d7a',c2:'#f2b51d',s:'suit'}],['sh-gold','T-Shirt gold',400,{c:'#f2b51d',req:{wins:1}}],['sh-regenbogen','Regenbogen-Trikot',140,{c:'#8b5cf6',c2:'#f2b51d',s:'stripe',neu:'2026-12-21'}]]),
+ ...it('shirt',[['sh-blau','T-Shirt blau',0,{c:'#18a0c8'}],['sh-weiss','T-Shirt weiß',0,{c:'#eef2f5'}],['sh-rot','T-Shirt rot',30,{c:'#e23b3b'}],['sh-tank','Tanktop',50,{c:'#1f2937',s:'tank'}],['sh-schwarz','T-Shirt schwarz',60,{c:'#1f2937'}],['sh-pink','T-Shirt pink',100,{c:'#e0457b'}],['sh-trikot','Ringel-Trikot',120,{c:'#0b5d7a',c2:'#fff',s:'stripe'}],['sh-hoodie','Hoodie',180,{c:'#6b7280',s:'hoodie'}],['sh-neon','Laufjacke neon',220,{c:'#c6f432',s:'long'}],['sh-ruder','Ruder-Einteiler',250,{c:'#0b5d7a',c2:'#f2b51d',s:'suit'}],['sh-gold','T-Shirt gold',400,{c:'#f2b51d',req:{wins:1}}],['sh-regenbogen','Regenbogen-Trikot',140,{c:'#8b5cf6',c2:'#f2b51d',s:'stripe',neu:'2026-12-21'}],['sh-hawaii','Hawaiihemd',0,{c:'#0ea5e9',c2:'#facc15',s:'hawaii',req:{boss:'2027-08'}}]]),
  ...it('pants',[['pa-jogger','Jogginghose',0,{c:'#6b7280'}],['pa-short','Shorts schwarz',0,{c:'#1f2937',s:'short'}],['pa-blau','Shorts blau',30,{c:'#18a0c8',s:'short'}],['pa-leggings','Leggings pink',60,{c:'#e0457b'}],['pa-jeans','Jeans',80,{c:'#3b5b8c'}],['pa-tights','Lauf-Tights',100,{c:'#111827',c2:'#ff5a36',s:'stripe'}],['pa-leder','Lederhose',300,{c:'#7a4a24',s:'leder'}],['pa-gold','Goldhose',500,{c:'#f2b51d',req:{wins:2}}]]),
  ...it('shoes',[['so-weiss','Sneaker weiß',0,{c:'#f8fafc'}],['so-schwarz','Sneaker schwarz',0,{c:'#1f2937'}],['so-blau','Sneaker blau',40,{c:'#18a0c8'}],['so-rot','Sneaker rot',60,{c:'#e23b3b'}],['so-neon','Laufschuhe neon',80,{c:'#c6f432'}],['so-haus','Hausschuhe',90,{c:'#ffb3d1',s:'fluffy'}],['so-gold','Goldschuhe',350,{c:'#f2b51d',req:{wins:1}}]]),
- ...it('hat',[['h-0','Nichts',0],['h-band','Stirnband',40],['h-party','Partyhut',60],['h-cap','Cap',80],['h-phones','Kopfhörer',120],['h-beanie','Mütze',150],['h-krone','Krone',300,{req:{wins:1}}],['h-viking','Wikingerhelm',500],['h-laurel','Lorbeerkranz',700,{req:{rome:1}}],['h-santa','Weihnachtsmütze',120,{neu:'2026-12-21'}]]),
- ...it('face',[['f-0','Nichts',0],['f-brille','Brille',40],['f-stache','Schnurrbart',50],['f-shades','Sonnenbrille',90],['f-bart','Vollbart',110],['f-goggles','Taucherbrille',200]]),
- ...it('extra',[['x-0','Nichts',0],['x-bands','Schweißbänder',30],['x-bottle','Trinkflasche',70],['x-bib','Startnummer',120],['x-pack','Rucksack',160],['x-dumbbell','Hantel',200],['x-medal','Siegermedaille',250,{req:{wins:2}}],['x-oar','Ruder',400],['x-dog','Dackel',900],['x-schal','Strickschal',90,{neu:'2026-12-21'}]]),
+ ...it('hat',[['h-0','Nichts',0],['h-band','Stirnband',40],['h-party','Partyhut',60],['h-cap','Cap',80],['h-phones','Kopfhörer',120],['h-beanie','Mütze',150],['h-krone','Krone',300,{req:{wins:1}}],['h-viking','Wikingerhelm',500],['h-laurel','Lorbeerkranz',700,{req:{rome:1}}],['h-santa','Weihnachtsmütze',120,{neu:'2026-12-21'}],['h-hasenohren','Hasenohren',0,{req:{boss:'2027-04'}}],['h-tiroler','Tirolerhut',0,{req:{boss:'2027-09'}}]]),
+ ...it('face',[['f-0','Nichts',0],['f-brille','Brille',40],['f-stache','Schnurrbart',50],['f-shades','Sonnenbrille',90],['f-bart','Vollbart',110],['f-goggles','Taucherbrille',200],['f-maske','Faschingsmaske',0,{req:{boss:'2027-02'}}]]),
+ ...it('extra',[['x-0','Nichts',0],['x-bands','Schweißbänder',30],['x-bottle','Trinkflasche',70],['x-bib','Startnummer',120],['x-pack','Rucksack',160],['x-dumbbell','Hantel',200],['x-medal','Siegermedaille',250,{req:{wins:2}}],['x-oar','Ruder',400],['x-dog','Dackel',900],['x-schal','Strickschal',90,{neu:'2026-12-21'}],['x-gluehwein','Goldene Glühweintasse',0,{req:{boss:'2026-12'}}]]),
  ...it('pet',[['p-0','Keins',0],['p-huhn','Huhn',120,{neu:'2026-12-21'}],['p-katze','Katze',150,{neu:'2026-12-21'}],['p-hase','Hase',180,{neu:'2026-12-21'}],['p-kroete','Schildkröte',200,{neu:'2026-12-21'}],['p-hamster','Hamster im Laufrad',250,{neu:'2026-12-21'}],['p-pinguin','Pinguin',260,{neu:'2026-12-21'}],['p-einhorn','Einhorn',650,{neu:'2026-12-21'}],['p-drache','Mini-Drache',800,{req:{wins:2},neu:'2026-12-21'}]]),
- ...it('bg',[['bg-0','Standard',0],['bg-donau','Donau',100],['bg-wohn','Wohnzimmer',120],['bg-bahn','Laufbahn',150],['bg-sunset','Abendrot',200],['bg-alpen','Alpen',350],['bg-rom','Rom',800],['bg-winter','Winternacht',220,{neu:'2026-12-21'}]]),
- ...it('title',[['t-0','Neuling',0],['t-couch','Couch-Sportler',50],['t-pad','Pad-Profi',150],['t-ruder','Ruder-Ass',250],['t-koenig','Wochenkönig',300,{req:{wins:3}}],['t-fresser','Kilometerfresser',500],['t-rom','Rom-Bezwinger',600,{req:{rome:1}}],['t-legende','Legende',1500]])
+ ...it('bg',[['bg-0','Standard',0],['bg-donau','Donau',100],['bg-wohn','Wohnzimmer',120],['bg-bahn','Laufbahn',150],['bg-sunset','Abendrot',200],['bg-alpen','Alpen',350],['bg-rom','Rom',800],['bg-winter','Winternacht',220,{neu:'2026-12-21'}],['bg-grill','Grillabend',0,{req:{boss:'2027-06'}}]]),
+ ...it('title',[['t-0','Neuling',0],['t-couch','Couch-Sportler',50],['t-pad','Pad-Profi',150],['t-ruder','Ruder-Ass',250],['t-koenig','Wochenkönig',300,{req:{wins:3}}],['t-fresser','Kilometerfresser',500],['t-rom','Rom-Bezwinger',600,{req:{rome:1}}],['t-legende','Legende',1500],['t-vorsatz','Vorsatz-Bezwinger',0,{req:{boss:'2027-01'}}],['t-fruehling','Frühlingserwecker',0,{req:{boss:'2027-03'}}],['t-biergarten','Biergarten-Bändiger',0,{req:{boss:'2027-05'}}],['t-hitze','Hitzefrei-Held',0,{req:{boss:'2027-07'}}],['t-kuerbis','Kürbis-Kämpfer',0,{req:{boss:'2027-10'}}],['t-nebel','Nebel-Durchblicker',0,{req:{boss:'2027-11'}}]])
 ];
 const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const BOSS_ITEM=Object.fromEntries(ITEMS.filter(i=>i.req?.boss).map(i=>[i.req.boss,i]));
 const BASE={skin:'skin0',hair:'hr-kurz',haircol:'hc-braun',shirt:'sh-blau',pants:'pa-jogger',shoes:'so-weiss',hat:'h-0',face:'f-0',extra:'x-0',pet:'p-0',bg:'bg-0',title:'t-0'};
 const pid=k=>[...k].map(c=>/[a-z0-9]/.test(c)?c:'_'+c.codePointAt(0).toString(16)).join('');
 let avN=0,profiles={},ctx=null;
-const reqTxt=r=>r.wins?`${r.wins} Wochensieg${r.wins>1?'e':''} nötig`:r.rome?'Erst wenn du Rom erreichst':'';
+const reqTxt=r=>r.wins?`${r.wins} Wochensieg${r.wins>1?'e':''} nötig`:r.rome?'Erst wenn du Rom erreichst':r.boss?`Boss-Beute ${MONTHS[+r.boss.slice(5)-1]} ${r.boss.slice(0,4)}`:'';
 const isNew=i=>i.neu&&(Date.now()-new Date(i.neu+'T00:00').getTime())<14*864e5;
-const reqOk=(r,me)=>!r||((!r.wins||me.wins>=r.wins)&&(!r.rome||me.rome));
+const reqOk=(r,me)=>!r||((!r.wins||me.wins>=r.wins)&&(!r.rome||me.rome)&&(!r.boss||(me.bossWon||[]).includes(r.boss)));
 function av(eq,size,only,head){
  const e={...BASE,...(eq||{}),...(only||{})},id='av'+[...JSON.stringify([e,!!head])].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36).replace('-','m'),g=i=>IT[e[i]]||IT[BASE[i]];
  const sk=g('skin').c,hc=g('haircol').c,T=g('shirt'),PA=g('pants'),SH=g('shoes');
@@ -537,7 +584,8 @@ function av(eq,size,only,head){
   'bg-sunset':R(0,0,100,140,'#ffb36b')+R(0,70,100,70,'#ff7a59')+'<circle cx="76" cy="66" r="14" fill="#ffe08a"/>',
   'bg-alpen':R(0,0,100,140,sky)+'<path d="M-6 112 L22 44 L40 78 L62 34 L106 112Z" fill="#6b8a99"/><path d="M22 44 L29 60 L15 60Z M62 34 L71 52 L53 52Z" fill="#fff"/>'+R(0,110,100,30,'#8fbf8f'),
   'bg-rom':R(0,0,100,140,'#f3c98b')+R(4,50,92,90,'#d9a35f')+'<path d="M12 140V82a8 8 0 0 1 16 0V140Z M42 140V82a8 8 0 0 1 16 0V140Z M72 140V82a8 8 0 0 1 16 0V140Z" fill="#8a5a2b"/>',
-  'bg-winter':R(0,0,100,140,'#1e3a8a')+'<circle cx="78" cy="24" r="9" fill="#fef3c7"/><circle cx="82" cy="21" r="8" fill="#1e3a8a"/>'+[[12,14],[30,30],[52,10],[20,58],[88,52],[64,40],[8,86],[92,88],[40,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff" opacity=".85"/>`).join('')+'<path d="M0 108 Q30 96 60 106 T100 102 V140 H0Z" fill="#e8f1f8"/><path d="M78 104 L86 84 L94 104Z" fill="#166534"/><path d="M80 96 L86 78 L92 96Z" fill="#15803d"/>'}[e.bg]||R(0,0,100,140,'#cfe0e6');
+  'bg-winter':R(0,0,100,140,'#1e3a8a')+'<circle cx="78" cy="24" r="9" fill="#fef3c7"/><circle cx="82" cy="21" r="8" fill="#1e3a8a"/>'+[[12,14],[30,30],[52,10],[20,58],[88,52],[64,40],[8,86],[92,88],[40,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff" opacity=".85"/>`).join('')+'<path d="M0 108 Q30 96 60 106 T100 102 V140 H0Z" fill="#e8f1f8"/><path d="M78 104 L86 84 L94 104Z" fill="#166534"/><path d="M80 96 L86 78 L92 96Z" fill="#15803d"/>',
+  'bg-grill':R(0,0,100,140,'#ffc89a')+R(0,58,100,50,'#ffb08a')+'<circle cx="22" cy="70" r="13" fill="#ffe08a" opacity=".9"/>'+R(0,104,100,36,'#7cb36a')+'<path d="M0 14 Q25 26 50 14 T100 14" fill="none" stroke="#5b3a24" stroke-width=".8"/>'+[[8,17,'#f2b51d'],[20,21,'#e23b3b'],[33,20,'#18a0c8'],[45,15,'#16a34a'],[58,16,'#f2b51d'],[70,21,'#e0457b'],[83,20,'#8b5cf6'],[95,15,'#f2b51d']].map(([x,y,c])=>`<circle cx="${x}" cy="${y+2}" r="2" fill="${c}"/>`).join('')+'<path d="M80 112 l-4 18M92 112 l4 18M86 112v18" stroke="#374151" stroke-width="1.6"/><path d="M74 104 Q86 120 98 104Z" fill="#1f2937"/><path d="M74 104h24" stroke="#6b7280" stroke-width="1.4"/><path d="M80 100q-2-4 0-8M86 99q-2-4 0-8M92 100q-2-4 0-8" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>'}[e.bg]||R(0,0,100,140,'#cfe0e6');
  // Rucksack (hinten)
  const pack=e.extra==='x-pack'?R(29,50,42,32,'#0b5d7a',7):'';
  const hairBack={'hr-lang':`<path d="M36 30Q36 14 50 14Q64 14 64 30L67 52Q58 48 56 42H44Q42 48 33 52Z" fill="${hc}"/>`,'hr-zopf':`<ellipse cx="66" cy="38" rx="4.5" ry="10" fill="${hc}"/>`,'hr-dutt':`<circle cx="50" cy="13" r="6.5" fill="${hc}"/>`}[e.hair]||'';
@@ -559,6 +607,7 @@ function av(eq,size,only,head){
  // Oberkörper
  let torso=tank?`<path d="M38 49Q50 46 62 49L66 86H34Z" fill="${T.c}"/><path d="M44 48Q50 56 56 48Z" fill="${sk}"/>`:`<path d="M34 50Q50 46 66 50L67 86H33Z" fill="${T.c}"/>`;
  if(T.s==='stripe')torso+=R(33.6,58,32.8,4,T.c2)+R(33.4,68,33.2,4,T.c2)+R(33.2,78,33.6,4,T.c2);
+ if(T.s==='hawaii')torso+=[[39,56],[56,54],[47,66],[61,70],[38,76],[53,80]].map(([x,y])=>`<g fill="${T.c2}">${[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*1.8).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*1.8).toFixed(1)}" r="1.4"/>`).join('')}</g><circle cx="${x}" cy="${y}" r=".9" fill="#fff"/>`).join('')+'<path d="M44 48.5L50 57L56 48.5" fill="#fff" opacity=".9"/><path d="M50 57V86" stroke="rgb(0 0 0/.18)" stroke-width=".8"/>';
  if(T.s==='suit')torso+=R(36.5,52,3,34,T.c2)+R(60.5,52,3,34,T.c2);
  if(T.s==='hoodie')torso+=`<path d="M41 49Q50 55 59 49" fill="none" stroke="#4b5563" stroke-width="3"/>`+R(41,70,18,9,'#4b5563',3);
  if(PA.s==='leder')torso+=`<path d="M40 86L41 49M60 86L59 49" stroke="#5a3418" stroke-width="3"/>`+R(42,62,16,4,'#5a3418');
@@ -576,6 +625,7 @@ function av(eq,size,only,head){
   'f-bart':`<path d="M37.5 31Q38 45 50 45Q62 45 62.5 31Q59 39 50 39Q41 39 37.5 31Z" fill="${hc}"/><path d="M45 35.5Q50 33 55 35.5" stroke="${hc}" stroke-width="2.5" fill="none"/>`,
   'f-brille':'<g fill="none" stroke="#222" stroke-width="1.4"><circle cx="45.5" cy="30" r="4"/><circle cx="54.5" cy="30" r="4"/><path d="M49.5 30h1"/></g>',
   'f-shades':R(40,27.5,9,6,'#111',2)+R(51,27.5,9,6,'#111',2)+'<path d="M49 29.5H51" stroke="#111" stroke-width="1.5"/>',
+  'f-maske':'<path d="M38 28Q43.5 23.5 50 28Q56.5 23.5 62 28Q62.5 33.5 57 34.5Q53 35 50 32Q47 35 43 34.5Q37.5 33.5 38 28Z" fill="#8b5cf6" stroke="#5b21b6" stroke-width=".8"/><ellipse cx="45" cy="30" rx="2.6" ry="2" fill="#1b1b1b"/><ellipse cx="55" cy="30" rx="2.6" ry="2" fill="#1b1b1b"/><g fill="#f2b51d"><circle cx="40.5" cy="28.5" r=".7"/><circle cx="50" cy="29" r=".7"/><circle cx="59.5" cy="28.5" r=".7"/></g><path d="M61 27Q67 20 66 13Q63 20 59.5 26Z" fill="#f472b6"/>',
   'f-goggles':R(36.5,28.5,27,3,'#0b5d7a')+'<circle cx="45" cy="30" r="4.4" fill="#9fd6ea" stroke="#0b5d7a" stroke-width="2"/><circle cx="55" cy="30" r="4.4" fill="#9fd6ea" stroke="#0b5d7a" stroke-width="2"/>'}[e.face]||'';
  const hat={'h-band':R(36.5,21,27,5,'#ff5a36',2.5),
   'h-party':'<path d="M41 20L50 1L59 20Z" fill="#8b5cf6"/><path d="M45 12L55 12M43 16L57 16" stroke="#f2b51d" stroke-width="2"/><circle cx="50" cy="2" r="3" fill="#f2b51d"/>',
@@ -585,9 +635,12 @@ function av(eq,size,only,head){
   'h-krone':'<path d="M38.5 22L40 10L45 16L50 7L55 16L60 10L61.5 22Z" fill="#f2b51d" stroke="#b7860b"/>',
   'h-viking':'<path d="M38 24Q29 20 29 9Q34 16 40 17Z M62 24Q71 20 71 9Q66 16 60 17Z" fill="#f1e6c8"/><path d="M36.5 27Q36.5 13 50 13Q63.5 13 63.5 27Z" fill="#94a3b8"/>'+R(48.5,13,3,14,'#64748b'),
   'h-santa':'<path d="M37 25Q38 11 52 10Q63 10 69 18L66 21Q60 15 56 16Q62 19 63 25Z" fill="#d62828"/>'+R(35.5,22.5,29,5.5,'#fff',2.7)+'<circle cx="68" cy="19.5" r="3.4" fill="#fff"/>',
+  'h-hasenohren':'<g stroke="#cbd5e1" stroke-width=".8"><ellipse cx="43" cy="7" rx="4.2" ry="11" fill="#f8fafc" transform="rotate(-12 43 7)"/><ellipse cx="57.5" cy="7" rx="4.2" ry="11" fill="#f8fafc" transform="rotate(16 57.5 7)"/></g><ellipse cx="43" cy="8" rx="2" ry="7.5" fill="#f9a8d4" transform="rotate(-12 43 8)"/><ellipse cx="57.5" cy="8" rx="2" ry="7.5" fill="#f9a8d4" transform="rotate(16 57.5 8)"/>'+R(37.5,16.5,25,3.4,'#f8fafc',1.7),
+  'h-tiroler':'<path d="M38.5 21Q39 10 50 9.5Q61 10 61.5 21Z" fill="#3f6212"/><path d="M45 10.5Q50 13.5 55 10.5" fill="none" stroke="#365314" stroke-width="1.2"/>'+R(33,19.5,34,4,'#365314',2)+R(38.6,17.6,22.8,2.4,'#b91c1c')+'<path d="M58 17Q63 5 67 2Q65 11 60 18Z" fill="#e5e7eb" stroke="#9ca3af" stroke-width=".5"/>',
   'h-laurel':'<g fill="#4caf50">'+[[38,27],[38.5,22],[41,18],[45,15.5],[62,27],[61.5,22],[59,18],[55,15.5]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="1.7" transform="rotate(${x<50?-50:50} ${x} ${y})"/>`).join('')+'</g>'}[e.hat]||'';
  let ex={'x-schal':'<path d="M42 46Q50 51 58 46L59.5 50.5Q50 56 40.5 50.5Z" fill="#e23b3b"/>'+R(52,50,5.5,17,'#e23b3b',2)+'<path d="M52 57h5.5M52 62h5.5" stroke="#fff" stroke-width="1.4"/>','x-bib':R(41,61,18,13,'#fff',1.5)+'<text x="50" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#111" font-family="Barlow Condensed,sans-serif">42</text>',
   'x-medal':'<path d="M44 48L50 60L56 48" fill="none" stroke="#e23b3b" stroke-width="3"/><circle cx="50" cy="63" r="5.5" fill="#f2b51d" stroke="#b7860b"/>',
+  'x-gluehwein':R(67.5,79,10,11,'#f2b51d',2)+'<path d="M77.5 81.5q3.5 0 3.5 3t-3.5 3" fill="none" stroke="#b7860b" stroke-width="1.6"/>'+R(68.7,80.3,7.6,2.4,'#7f1d1d',1)+'<path d="M70 77q-1.5-2.5 0-5M74.5 77q-1.5-2.5 0-5" stroke="#cbd5e1" stroke-width="1" fill="none"/>'+`<circle cx="72.5" cy="88" r="4.6" fill="${sk}"/>`,
   'x-bottle':R(70,78,6,15,'#18a0c8',2)+R(71,75,4,4,'#1f2937',1)+`<circle cx="72.5" cy="86" r="4.6" fill="${sk}"/>`,
   'x-dumbbell':R(18,84.8,19,2.6,'#475569')+R(16,79,4.5,14,'#1f2937',1.5)+R(34.5,79,4.5,14,'#1f2937',1.5)+`<circle cx="27.5" cy="86" r="4.6" fill="${sk}"/>`,
   'x-oar':'<path d="M62 22L88 128" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><ellipse cx="88" cy="124" rx="4" ry="11" transform="rotate(-14 88 124)" fill="#ff5a36"/>'+`<circle cx="72.5" cy="86" r="4.6" fill="${sk}"/>`}[e.extra]||'';
@@ -615,19 +668,20 @@ const eqOf=k=>profiles[k]?.eq;
 const titleOf=k=>IT[eqOf(k)?.title]?.n||'Neuling';
 function wallet(k){
  const p=ctx?.ppl[k],prof=profiles[k];
- const earned=p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0;
+ const bossWon=GS.boss?.won[k]||[];
+ const earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length;
  const owned=new Set((prof?.owned||[]).filter(i=>IT[i]));
  const spent=[...owned].reduce((s,i)=>s+IT[i].p,0);
- return {earned,spent,coins:earned-spent,owned,eq:{...BASE,...(prof?.eq||{})},wins:p?.wins||0,ups:p?.ups||0,rome:p?p.list.reduce((s,e)=>s+pts(e),0)>=GOAL:false,pts:p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0)):0};
+ return {earned,spent,coins:earned-spent,owned,bossWon,eq:{...BASE,...(prof?.eq||{})},wins:p?.wins||0,ups:p?.ups||0,rome:p?p.list.reduce((s,e)=>s+pts(e),0)>=GOAL:false,pts:p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0)):0};
 }
 function renderShop(){
  const k=key($('who').value||''),cat=val('cat');
  if(!k){$('meBox').innerHTML=`${av(null,200)}<p>Trag oben bei „Dein Name“ ein, wer du bist. Dann siehst du hier deine Münzen und kannst einkaufen.</p>`;$('items').innerHTML='';return}
  const w=wallet(k),nm=esc(ctx?.ppl[k]?.who||$('who').value.trim());
- $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25) · ${fmt(w.spent)} ausgegeben</p>`+xpBox(k);
+ $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''} · ${fmt(w.spent)} ausgegeben</p>`+xpBox(k);
  document.querySelectorAll('#cats label').forEach(l=>{const c=l.htmlFor.slice(2);l.classList.toggle('hasnew',ITEMS.some(i=>i.cat===c&&isNew(i)&&!w.owned.has(i.id)))});
  $('items').innerHTML=ITEMS.filter(i=>i.cat===cat).map(i=>{
-  const has=i.p===0||w.owned.has(i.id),on=w.eq[cat]===i.id,ok=reqOk(i.req,w);
+  const ok=reqOk(i.req,w),has=i.p===0?ok:w.owned.has(i.id),on=w.eq[cat]===i.id;
   let btn;
   if(on)btn='<button class="ib on" disabled>Angelegt</button>';
   else if(has)btn=`<button class="ib" data-eq="${i.id}">Anlegen</button>`;
@@ -635,7 +689,7 @@ function renderShop(){
   else if(w.coins<i.p)btn=`<button class="ib" disabled>Noch ${fmt(i.p-w.coins)} Münzen</button>`;
   else btn=`<button class="ib buy" data-buy="${i.id}">Kaufen · ${i.p}</button>`;
   const prev=cat==='title'?`<div class="tprev">${esc(i.n)}</div>`:(['hat','face','hair','haircol'].includes(cat)?av(w.eq,84,{[cat]:i.id},true):av(w.eq,110,{[cat]:i.id}));
-  return `<div class="it${on?' sel':''}">${isNew(i)&&!has?'<em class="new">Neu</em>':''}${prev}<b>${esc(i.n)}</b><span>${i.p?`${COIN}${i.p}`:'Gratis'}${i.req?' · '+reqTxt(i.req):''}</span>${btn}</div>`}).join('');
+  return `<div class="it${on?' sel':''}">${isNew(i)&&!has?'<em class="new">Neu</em>':''}${prev}<b>${esc(i.n)}</b><span>${i.p?`${COIN}${i.p}`:i.req?'👾 Exklusiv':'Gratis'}${i.req?' · '+reqTxt(i.req):''}</span>${btn}</div>`}).join('');
 }
 async function saveProf(k,mut){
  if(!db)return;
@@ -807,7 +861,7 @@ function render(){
   <span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderShop();checkLevelUp();
+ ctx={ppl};renderShop();renderBoss();checkLevelUp();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)} und 1 km Rudergerät als ${fmt(FX.row)} Punkte, weil man auf dem Rudergerät in der gleichen Zeit etwa doppelt so weit kommt. Die Ranglisten für die einzelnen Geräte zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -862,6 +916,102 @@ $('f').addEventListener('submit',async e=>{
  $('go').disabled=false;
 });
 
+// ===== Boss des Monats =====
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(a<0?x*(1+a):x+(255-x)*a);return '#'+[n>>16,n>>8&255,n&255].map(f).map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')};
+const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const BOSS_START='2026-12',BOSS_PER=70,BOSS_MIN=150,BOSS_COINS=100;
+const ink='#2b1d2e';
+// Accessoires: Koordinaten im Boss-Bild (200×190), linke Hand ca. (28,142), rechte Hand ca. (172,142), Kopf oben ca. (100,56)
+const BOSSES=[
+ {n:'Der Vorsatz-Zerfall',c:'#94a3b8',t:'Am 1. Januar noch felsenfest entschlossen, am 12. schon Ehrenmitglied im Club der Karteileichen. Ernährt sich von gekündigten Abos und dem Satz „Ab Montag dann aber wirklich“.',ko:'Zerbröselt wie ein Vorsatz am 3. Januar. Diesmal aber er, nicht ihr!',
+  acc:`<g transform="rotate(-14 30 128)"><rect x="8" y="104" width="40" height="50" rx="3" fill="#fffdf5" stroke="#cbd5e1" stroke-width="2"/><path d="M14 116h28M14 126h26M14 136h28M14 146h18" stroke="#94a3b8" stroke-width="2"/><path d="M12 116h32M12 136h32" stroke="#e23b3b" stroke-width="2.5"/></g><path d="M78 62 L92 18 L114 58Z" fill="#8b5cf6" transform="rotate(18 96 50)"/><circle cx="108" cy="20" r="5" fill="#f2b51d"/>`,horn:0},
+ {n:'Der Krapfen-Kraken',c:'#f472b6',t:'Acht Arme, acht Krapfen. Versteckt sich im Fasching hinter Konfetti und behauptet steif und fest, Puderzucker sei ein Sportgetränk.',ko:'Der Kraken ist platt wie ein Pfannkuchen. Helau und Alaaf!',
+  feet:c=>[52,76,100,124,148].map((x,i)=>`<path d="M${x} 160 q${i%2?8:-8} 14 ${i%2?-2:2} 22" fill="none" stroke="${shade(c,-.2)}" stroke-width="12" stroke-linecap="round"/>`).join(''),
+  acc:`<g transform="translate(172 136)"><circle r="17" fill="#d99a4e"/><circle r="17" fill="none" stroke="#b7742c" stroke-width="2"/><circle r="5" cx="2" cy="-3" fill="#c81d5c"/>${[[-9,-6],[-4,8],[8,6],[10,-8],[-10,4],[0,-12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join('')}</g>`+[[30,40,'#f2b51d'],[170,60,'#18a0c8'],[150,24,'#16a34a'],[44,84,'#8b5cf6']].map(([x,y,f])=>`<rect x="${x}" y="${y}" width="6" height="9" rx="1.5" fill="${f}" transform="rotate(${x} ${x} ${y})"/>`).join('')},
+ {n:'Die Frühjahrsmüdigkeit',c:'#a78bfa',t:'Gähnt so laut, dass die Krokusse wieder einschlafen. Lieblingssport: über die Zeitumstellung jammern. Zweitliebster Sport: Snooze-Taste.',ko:'Endgültig eingeschlafen. Psst, nicht wecken – lieber weiterlaufen!',lid:1,horn:0,
+  acc:`<path d="M60 70 Q64 26 104 24 Q150 26 160 70 Q168 96 182 112 L172 118 Q156 88 140 70Z" fill="#60a5fa"/><path d="M60 70Q100 56 140 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="178" cy="118" r="9" fill="#fff"/><g fill="#fff" stroke="#93c5fd"><circle cx="86" cy="40" r="3"/><circle cx="118" cy="34" r="3"/><circle cx="132" cy="52" r="3"/></g><text class="zz" x="150" y="30" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="22" fill="${ink}" opacity=".7">Zzz</text>`},
+ {n:'Der Schoko-Hohlhase',c:'#8b5a2b',t:'Innen hohl, außen voller Ausreden. Wird bei jedem gelaufenen Kilometer ein bisschen schmelziger und behauptet, Eiersuchen sei Ausdauertraining.',ko:'Geschmolzen! Übrig bleibt nur ein Häufchen Stanniolpapier.',horn:0,
+  acc:`<g stroke="#5c3a1a" stroke-width="2.5"><ellipse cx="78" cy="30" rx="12" ry="34" fill="#8b5a2b" transform="rotate(-12 78 30)"/><ellipse cx="124" cy="28" rx="12" ry="34" fill="#8b5a2b" transform="rotate(14 124 28)"/></g><ellipse cx="78" cy="32" rx="5" ry="22" fill="#f9a8d4" transform="rotate(-12 78 32)"/><ellipse cx="124" cy="30" rx="5" ry="22" fill="#f9a8d4" transform="rotate(14 124 30)"/><path d="M84 150 l16 -8 16 8 -16 8z" fill="#e23b3b"/><circle cx="100" cy="150" r="4" fill="#b91c1c"/><path d="M50 108 q50 10 100 0" fill="none" stroke="#f2b51d" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`},
+ {n:'Der Biergarten-Brummbär',c:'#d97706',t:'Hat die Maß fest im Griff und den Liegestuhl seit April reserviert. Hält „in den Schatten umziehen“ für Intervalltraining.',ko:'Der Brummbär hält jetzt Winterschlaf. Im Mai. Ihr wart einfach zu schnell.',horn:0,
+  acc:`<circle cx="62" cy="62" r="16" fill="#d97706" stroke="#92400e" stroke-width="3"/><circle cx="62" cy="62" r="8" fill="#fbbf24"/><circle cx="138" cy="62" r="16" fill="#d97706" stroke="#92400e" stroke-width="3"/><circle cx="138" cy="62" r="8" fill="#fbbf24"/><g transform="translate(156 112)"><rect width="30" height="40" rx="4" fill="#fcd34d" fill-opacity=".9" stroke="#cbd5e1" stroke-width="3"/><path d="M30 10q12 0 12 10t-12 10" fill="none" stroke="#cbd5e1" stroke-width="4"/><path d="M-2 4q4-10 10-6q6-8 12 0q8-6 12 4z" fill="#fff"/><path d="M8 14v20M16 14v20M24 14v20" stroke="#f59e0b" stroke-width="1.5" opacity=".6"/></g>`},
+ {n:'Der Grillwurst-Gargoyle',c:'#78716c',t:'Bewacht den Grill wie einen Schatz und rührt sich nur zum Wenden. Sein Cardio: einmal um den Grill und zurück, alle zwanzig Minuten.',ko:'Versteinert – diesmal endgültig. Die Würstchen gehören jetzt euch.',
+  back:`<path d="M48 96 Q4 70 10 30 Q26 50 30 40 Q40 64 52 66Z" fill="#57534e"/><path d="M152 96 Q196 70 190 30 Q174 50 170 40 Q160 64 148 66Z" fill="#57534e"/>`,
+  acc:`<path d="M170 150 L176 92" stroke="#64748b" stroke-width="4" stroke-linecap="round"/><path d="M170 94l1-12M176 94v-12M182 95l-1-12M169 94h14" stroke="#64748b" stroke-width="3" stroke-linecap="round"/><rect x="169" y="52" width="14" height="38" rx="7" fill="#b45309" transform="rotate(5 176 71)"/><path d="M171 62l10 1M171 72l10 1M171 82l10 1" stroke="#7c2d12" stroke-width="2"/>`},
+ {n:'Das Hitzefrei-Ungeheuer',c:'#fb923c',t:'Ab 25 Grad nur noch ein Sofa mit Ventilator. Ist fest überzeugt, dass Schwitzen im Liegen auch zählt. Und Eis essen sowieso.',ko:'Dahingeschmolzen wie ein Eis am Stiel. Abkühlung gibt es für die Sieger.',sun:1,
+  acc:`<g transform="translate(26 132) rotate(-12)"><path d="M-11 0 L0 34 L11 0Z" fill="#e7b46a" stroke="#b7742c" stroke-width="2"/><circle cy="-6" r="12" fill="#f9a8d4"/><circle cx="-6" cy="-16" r="9" fill="#fde68a"/><circle cx="6" cy="-15" r="8" fill="#a7f3d0"/></g>`},
+ {n:'Die Hängematten-Hydra',c:'#14b8a6',t:'Für jeden abgesagten Lauf wachsen ihr zwei neue Ausreden nach. Schaukelt sehr gemütlich im Sommerwind und findet, Dösen sei auch eine Art Bewegung.',ko:'Alle Köpfe schlafen. Endlich Ruhe in der Hängematte!',
+  back:c=>[[34,40,-1],[166,40,1]].map(([x,y,s])=>`<path d="M${100+s*30} 80 Q${x+s*-6} 80 ${x} ${y+14}" fill="none" stroke="${shade(c,-.2)}" stroke-width="16" stroke-linecap="round"/><path d="M${100+s*30} 80 Q${x+s*-6} 80 ${x} ${y+14}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="${shade(c,-.25)}" stroke-width="3"/><path d="M${x-9} ${y-1}q4 3 8 0M${x+1} ${y-1}q4 3 8 0" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/><path d="M${x-4} ${y+8}q4 2 8 0" fill="none" stroke="${ink}" stroke-width="2"/>`).join('')},
+ {n:'Der Wiesn-Wolpertinger',c:'#c08457',t:'Halb Hase, halb Hendl, ganz Brezn. Tanzt nächtelang auf Bierbänken, läuft aber freiwillig keinen einzigen Meter.',ko:'Der Wolpertinger ist zurück im Wald – mit Muskelkater vom Zuschauen.',horn:0,
+  acc:`<g fill="none" stroke="#7c5a3a" stroke-width="6" stroke-linecap="round"><path d="M70 62 Q58 30 66 10M62 36 l-14 -8M66 22 l-10 -12"/><path d="M130 62 Q142 30 134 10M138 36 l14 -8M134 22 l10 -12"/></g><path d="M74 66 Q76 46 100 44 Q124 46 126 66Z" fill="#166534"/><rect x="66" y="62" width="68" height="8" rx="4" fill="#14532d"/><path d="M118 52 Q134 20 140 18 Q136 34 122 54Z" fill="#94a3b8"/><g transform="translate(28 140)" fill="none" stroke="#a0522d" stroke-width="6" stroke-linecap="round"><path d="M-14 4 Q-16 -14 0 -12 Q16 -14 14 4 M-14 4 Q0 -2 8 -10 M14 4 Q0 -2 -8 -10"/></g>`},
+ {n:'Das Kürbis-Kuschelmonster',c:'#ea580c',t:'Riecht nach Zimt und Ausreden. Macht es sich unter drei Decken gemütlich, sobald es draußen um fünf dunkel wird.',ko:'Ausgehöhlt und als Laterne verwendet. Gemütlich ist es trotzdem.',horn:0,
+  belly:c=>`<g fill="none" stroke="${shade(c,-.25)}" stroke-width="3" opacity=".55"><path d="M100 60 Q84 110 100 166"/><path d="M76 64 Q54 110 70 164"/><path d="M124 64 Q146 110 130 164"/></g>`,
+  acc:`<path d="M98 58 q-4 -16 8 -22" fill="none" stroke="#3f6212" stroke-width="7" stroke-linecap="round"/><path d="M106 40 q16 -10 24 4 q-14 6 -24 -4z" fill="#65a30d"/><path d="M50 98 Q100 122 150 98 L152 116 Q100 140 48 116Z" fill="#b91c1c"/><path d="M60 108v14M76 113v14M92 116v14M108 116v14M124 113v14M140 108v14" stroke="#fde68a" stroke-width="3"/><g transform="translate(160 124)"><rect width="22" height="22" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><rect x="2" y="4" width="18" height="5" fill="#a16207"/><path class="steam" d="M6 -4q-4-6 0-12M14 -4q-4-6 0-12" stroke="#cbd5e1" stroke-width="2" fill="none"/></g>`},
+ {n:'Der Nebel-Netflixer',c:'#64748b',t:'Lebt im Novembergrau und fragt alle 45 Minuten: „Schaust du noch?“ Ja, tun wir. Aber vom Walking Pad aus!',ko:'Abo gekündigt! Der Nebel hat sich verzogen.',
+  acc:`<g transform="translate(160 118) rotate(16)"><rect width="16" height="38" rx="6" fill="#1f2937"/><circle cx="8" cy="8" r="3.5" fill="#e23b3b"/><rect x="4" y="16" width="8" height="3" rx="1.5" fill="#94a3b8"/><rect x="4" y="22" width="8" height="3" rx="1.5" fill="#94a3b8"/><rect x="4" y="28" width="8" height="3" rx="1.5" fill="#94a3b8"/></g><g class="fog" fill="#fff" opacity=".55"><ellipse cx="40" cy="60" rx="30" ry="8"/><ellipse cx="164" cy="92" rx="26" ry="7"/><ellipse cx="60" cy="176" rx="40" ry="6"/></g>`},
+ {n:'Der Glühwein-Golem',c:'#b45309',t:'Aus Lebkuchen gebaut, mit Glühwein gefüllt. Wird mit jedem Plätzchen stärker und hält Spekulatius für sportgerechtes Kohlenhydrat-Laden.',ko:'Zu Lebkuchenkrümeln zerfallen! Frohe Weihnachten, ihr Helden.',horn:0,
+  belly:()=>`<path d="M50 152 l8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="118" r="5" fill="#e23b3b"/><circle cx="100" cy="134" r="5" fill="#16a34a"/>`,
+  acc:`<path d="M62 70 Q66 26 110 22 Q142 24 154 52 L142 60 Q130 42 120 42 Q134 54 138 70Z" fill="#d62828"/><rect x="56" y="62" width="90" height="15" rx="7.5" fill="#fff"/><circle cx="150" cy="56" r="9" fill="#fff"/><g transform="translate(158 118)"><rect width="26" height="30" rx="5" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/><path d="M26 8q10 0 10 8t-10 8" fill="none" stroke="#b91c1c" stroke-width="3.5"/><rect x="3" y="5" width="20" height="6" fill="#7f1d1d"/><path d="M5 16h16M5 22h16" stroke="#fca5a5" stroke-width="2"/><path class="steam" d="M7 -4q-4-6 0-12M17 -4q-4-6 0-12" stroke="#cbd5e1" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`}
+];
+const bossMi=m=>+m.slice(5,7)-1;
+function bossSvg(m,ko){
+ const B=BOSSES[bossMi(m)],c=B.c,d=shade(c,-.3),l=shade(c,.4),id='bg'+m.replace('-','');
+ const fn=v=>typeof v==='function'?v(c):(v||'');
+ const feet=B.feet?B.feet(c):`<ellipse cx="72" cy="170" rx="19" ry="10" fill="${d}"/><ellipse cx="128" cy="170" rx="19" ry="10" fill="${d}"/><path d="M62 172h6M76 172h6M120 172h6M134 172h6" stroke="${shade(c,-.5)}" stroke-width="2" stroke-linecap="round"/>`;
+ const horn=B.horn===0?'':`<path d="M68 70 Q54 46 58 28 Q72 46 86 60Z" fill="#fff4d6" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/><path d="M132 70 Q146 46 142 28 Q128 46 114 60Z" fill="#fff4d6" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ const arm=(x1,y1,cx,cy,x2,y2)=>`<path d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${d}" stroke-width="20" stroke-linecap="round"/><path d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="14" stroke-linecap="round"/>`;
+ const eyes=ko?`<g stroke="${ink}" stroke-width="5" stroke-linecap="round"><path d="M70 88l18 18M88 88l-18 18M112 88l18 18M130 88l-18 18"/></g>`
+  :B.sun?`<path d="M60 92 Q80 82 98 92 L98 100 Q80 112 62 100Z M102 92 Q120 82 140 92 L138 100 Q120 112 102 100Z" fill="#111827"/><path d="M98 94h4" stroke="#111827" stroke-width="3"/><path d="M68 92l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`
+  :`<g class="eyes"><ellipse cx="80" cy="96" rx="14" ry="15" fill="#fff" stroke="${d}" stroke-width="2.5"/><ellipse cx="120" cy="96" rx="14" ry="15" fill="#fff" stroke="${d}" stroke-width="2.5"/><circle cx="83" cy="100" r="6.5" fill="${ink}"/><circle cx="117" cy="100" r="6.5" fill="${ink}"/><circle cx="85.5" cy="97" r="2.3" fill="#fff"/><circle cx="119.5" cy="97" r="2.3" fill="#fff"/>${B.lid?`<path d="M65 96 A15 15 0 0 1 95 96Z M105 96 A15 15 0 0 1 135 96Z" fill="${c}" stroke="${d}" stroke-width="2.5"/>`:''}</g>`;
+ const brows=ko?'':`<path d="M62 ${B.lid?82:76} L95 ${B.lid?86:88}M138 ${B.lid?82:76} L105 ${B.lid?86:88}" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`;
+ const mouth=ko?`<path d="M82 132 q6 -6 12 0 t12 0 t12 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
+  :`<path d="M82 133 Q100 121 118 133" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/><path d="M90 128.5 L93.5 136 L97 127Z" fill="#fff" stroke="${ink}" stroke-width="1"/>`;
+ const stars=ko?`<g transform="translate(100 52)"><g class="kostars">${[0,120,240].map(a=>`<path transform="rotate(${a}) translate(34 0) scale(.9)" d="M0-8l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#f2b51d" stroke="#b7860b"/>`).join('')}</g></g>`:'';
+ return `<svg viewBox="0 0 200 190" class="bsvg" role="img" aria-label="${esc(B.n)}${ko?', besiegt':''}"><defs><radialGradient id="${id}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${l}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>
+ <ellipse cx="100" cy="180" rx="66" ry="8" fill="rgb(0 0 0/.16)"/><g class="bbody">${fn(B.back)}${feet}${horn}
+ <path d="M42 160 C30 110 44 58 100 56 C156 58 170 110 158 160 C150 174 50 174 42 160Z" fill="url(#${id})" stroke="${d}" stroke-width="3.5"/>
+ <ellipse cx="100" cy="132" rx="38" ry="30" fill="${l}" opacity=".5"/><g fill="${d}" opacity=".22"><circle cx="58" cy="128" r="6"/><circle cx="146" cy="140" r="8"/><circle cx="138" cy="74" r="4"/></g>${fn(B.belly)}
+ ${arm(50,112,22,118,28,142)}${arm(150,112,178,118,172,142)}
+ <ellipse cx="64" cy="118" rx="9" ry="5.5" fill="#ff7aa2" opacity=".45"/><ellipse cx="136" cy="118" rx="9" ry="5.5" fill="#ff7aa2" opacity=".45"/>
+ ${eyes}${brows}${mouth}${B.acc||''}</g>${stars}</svg>`;
+}
+function bossState(ppl){
+ const today=ymd(new Date()),cur=today.slice(0,7),mp={};
+ for(const e of entries){const m=e.day.slice(0,7),k=key(e.who);(mp[m]||(mp[m]={}))[k]=(mp[m][k]||0)+pts(e)}
+ const prevM=m=>{const d=dOf(m+'-15');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)};
+ const nextM=m=>{const d=dOf(m+'-15');d.setMonth(d.getMonth()+1);return ymd(d).slice(0,7)};
+ const months={},won={};
+ for(let m=BOSS_START;m<=cur;m=nextM(m)){
+  const a=new Set([...Object.keys(mp[m]||{}),...Object.keys(mp[prevM(m)]||{})].filter(k=>ppl[k])),hp=Math.max(BOSS_MIN,Math.round(BOSS_PER*a.size/10)*10);
+  const dm=mp[m]||{},dmg=Object.values(dm).reduce((s,v)=>s+v,0),def=dmg>=hp,hitters=top(dm).filter(([,v])=>v>0);
+  months[m]={m,hp,dmg,def,hitters,active:a.size,past:m<cur};
+  if(def)for(const [k] of hitters)(won[k]||(won[k]=[])).push(m);
+ }
+ return {cur:months[cur]||{m:cur,hp:BOSS_MIN,dmg:0,def:false,hitters:[],active:0},months,won,mp};
+}
+function renderBoss(){
+ const b=GS.boss.cur,B=BOSSES[bossMi(b.m)],left=Math.max(0,b.hp-b.dmg),f=left/b.hp;
+ const end=new Date(+b.m.slice(0,4),+b.m.slice(5,7),0),daysLeft=Math.round((end-dOf(ymd(new Date())))/864e5)+1;
+ const it=BOSS_ITEM[b.m],col=f>.5?'#16a34a':f>.2?'#f2b51d':'#e23b3b';
+ const hist=Object.values(GS.boss.months).filter(x=>x.past).slice(-5).reverse();
+ setH('boss',`<div class="bwrap${b.def?' ko':''}"><div class="bfig"><div class="bstage">${bossSvg(b.m,b.def)}</div>${b.def?'<div class="stamp">Besiegt!</div>':''}<div class="dmgf" id="dmgF" aria-hidden="true"></div></div>
+ <div class="binfo"><div class="bmon">${MONTHS[bossMi(b.m)]} ${b.m.slice(0,4)} · ${b.def?'geschafft':`noch ${daysLeft} ${daysLeft===1?'Tag':'Tage'}`}</div><h3>${esc(B.n)}</h3><p class="bq">${b.def?esc(B.ko):`„${esc(B.t)}“`}</p>
+ <div class="hp"><div class="hpl"><span>❤️ Lebenspunkte</span><b>${fmt(Math.ceil(left))} / ${fmt(b.hp)}</b></div><div class="hpbar" style="--hc:${col}"><i id="hpI" style="width:${(f*100).toFixed(2)}%"></i></div></div>
+ <p class="note">Jeder Punkt, den ihr diesen Monat sammelt, ist ein Treffer. Der Boss hat ${BOSS_PER} Lebenspunkte pro aktiver Person (gerade ${b.active}), mindestens ${BOSS_MIN}.</p>
+ ${b.hitters.length?`<ol class="hitters">${b.hitters.slice(0,5).map(([k,v],i)=>`<li style="--i:${i}">${headAv(k,26)}<span>${esc(GS.ppl[k]?.who||k)}</span><b>${fmt(v)} 💥</b></li>`).join('')}</ol>`:'<p class="empty">Noch hat niemand zugeschlagen. Der erste Kilometer zählt!</p>'}
+ <div class="brew"><span class="gift" aria-hidden="true">🎁</span><div>${b.def?'<b>Belohnung verdient!</b> Alle, die mitgekämpft haben, bekommen':'<b>Belohnung:</b> Wenn ihr ihn besiegt, bekommt jeder, der mitkämpft,'} ${BOSS_COINS} Münzen${it?` und das exklusive Teil „${esc(it.n)}“ im Shop`:''}.</div>${it?`<div class="brewi">${it.cat==='title'?`<span class="tprev sm">${esc(it.n)}</span>`:av(null,it.cat==='bg'?70:56,{[it.cat]:it.id},['hat','face'].includes(it.cat))}</div>`:''}</div>
+ ${hist.length?`<div class="bhist">${hist.map(x=>`<span class="${x.def?'ok':''}" title="${esc(BOSSES[bossMi(x.m)].n)}">${MONTHS[bossMi(x.m)].slice(0,3)}: ${x.def?'besiegt ✓':'entkommen'}</span>`).join('')}</div>`:''}
+ </div></div>`);
+ // Treffer-Animation, wenn seit dem letzten Besuch Schaden dazukam
+ if(!loaded)return;
+ const sk='wk-boss-'+b.m,old=parseFloat(LS.get(sk,'-1'));LS.set(sk,b.dmg);
+ if(old>=0&&b.dmg>old+.05&&!calm.matches){
+  const fig=document.querySelector('.bfig'),hi=$('hpI'),dmg=b.dmg-old;
+  hi.animate([{width:(Math.max(0,b.hp-old)/b.hp*100)+'%'},{width:(f*100)+'%'}],{duration:1400,easing:'cubic-bezier(.3,.9,.3,1)',delay:500,fill:'backwards'});
+  fig.classList.remove('hit');void fig.offsetWidth;fig.classList.add('hit');
+  $('dmgF').innerHTML=`<span>−${fmt(dmg)}</span>`;
+  if(b.def&&old<b.hp){setTimeout(()=>{confetti(fig,80);toast(`🏆 ${B.n} besiegt!`)},900)}
+ }
+}
 // ===== Spiel-Ebene: gemeinsamer Zustand, Fenster, Level =====
 let GS={lv:{}},loaded=false;
 const LS={get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -887,12 +1037,12 @@ function nextPop(){if(popOpen||!popQ.length||document.querySelector('dialog[open
 function xpBox(k){const l=GS.lv[k];if(!l)return '';const t=tierN(l.L),nx=TIERS[t+1];
  return `<div class="xp"><div class="xph"><span class="hav t${t} big">${av(eqOf(k),44,null,true)}<i class="lvb">${l.L}</i></span><div><b>Level ${l.L}</b><small>${fmt(l.cur)} / ${fmt(l.need)} XP bis Level ${l.L+1}</small></div></div><div class="xpbar"><i style="width:${(l.f*100).toFixed(1)}%"></i></div>${nx?`<small>Ab Level ${nx[0]}: ${nx[1]} für deinen Avatar</small>`:'<small>Höchster Rahmen erreicht ✨</small>'}</div>`}
 function computeGame(ppl){
- const lv={};
+ const lv={},boss=bossState(ppl);
  for(const k in ppl){const p=ppl[k],P0=p.list.reduce((s,e)=>s+pts(e),0);
   p.badgeN=BADGES.filter(b=>b.t(p)).length;
-  p.xp=P0+30*p.wins+15*p.ups+5*p.best+20*p.badgeN;
+  p.xp=P0+30*p.wins+15*p.ups+5*p.best+20*p.badgeN+50*(boss.won[k]||[]).length;
   lv[k]=lvOf(p.xp)}
- GS={ppl,lv};
+ GS={ppl,lv,boss};
 }
 function checkLevelUp(){
  const k=myKey(),l=GS.lv[k];if(!loaded||!k||!l)return;
