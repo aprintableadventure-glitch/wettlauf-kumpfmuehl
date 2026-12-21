@@ -112,6 +112,11 @@ ol,ul{list-style:none;margin:0;padding:0}
 .ent:first-child{border-top:0}
 .dot{width:12px;height:12px;border-radius:50%}
 .ent .t{font-size:14px;color:var(--mute)}
+.eact{display:flex;gap:6px}.del.ed{min-width:36px}
+.remb{display:block;margin:14px auto 0;background:none;border:1px dashed var(--line);border-radius:99px;padding:8px 14px;color:var(--mute);font-weight:700;cursor:pointer}.remb:hover{color:var(--ink);border-color:var(--acc)}
+.remf{padding:22px 20px 16px;display:grid;gap:10px}.remf h2{margin:0;padding-right:34px;font-size:22px}.remf h2::after{display:none}.remf p{margin:0}.remt{display:flex;gap:8px;flex-wrap:wrap}.remt button{flex:1 1 70px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;cursor:pointer}.remt button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--bg))}
+.rc .eta{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.edf{display:grid;gap:10px;padding:22px 20px 16px}.edf h2{margin:0;padding-right:34px;font-size:22px}.edf h2::after{display:none}.edf .note{margin:0}.edf .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edf label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}.edf input,.edf select{width:100%;box-sizing:border-box}
 .del{border:1px solid var(--line);background:none;color:var(--mute);border-radius:8px;min-width:44px;height:36px;cursor:pointer}
 .del:hover{color:var(--acc);border-color:var(--acc)}
 .more{margin-top:10px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;height:44px;padding:0 16px;cursor:pointer}
@@ -675,6 +680,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
    <button class="go" id="go" type="submit" disabled>Speichern</button>
    <div class="msg" id="msg" role="status">Verbinde …</div>
   </form>
+  <button type="button" class="remb" id="remBtn">⏰ Tägliche Erinnerung in den Kalender</button>
  </section>
  <section class="s-rank" id="sec-rank" data-nav="🏆 Rangliste">
   <h2><span class="em" aria-hidden="true">🏆</span>Rangliste</h2>
@@ -1261,7 +1267,9 @@ function render(){
   const where=x?(x.leg?`${x.leg.from==='Rom'?'Rom geschafft!':`Über Rom bis ${x.leg.from} geschafft!`} Unterwegs nach ${x.leg.to} ${x.leg.em}, noch ${fmt(x.left)} km.`:`Angekommen in ${x.at}! ${x.extra>=1?`${fmt(x.extra)} km im Gepäck, bis die Abstimmung entscheidet, wohin es weitergeht.`:'Wartet auf die nächste Abstimmung.'}`)
    :w.i===0&&w.inLap<1?'Am Start in Kumpfmühl':`Zwischen ${w.a[0]} und ${w.b[0]}, noch ${fmt(w.b[1]-w.inLap)} km bis ${w.b[0]}`;
   const pr=x?(x.leg?x.done/x.leg.len:1):w.inLap/GOAL;
-  return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${headAv(r.k,40)}<div><b>${esc(r.who)}</b><span>${where}</span><div class="prog"><i style="width:${pr*100}%;background:${r.c}"></i></div></div><span class="km">${fmt(x?r.v:w.inLap)}<small> km${x?' gesamt':''}</small></span></li>`}).join('')
+  const t0=ymd(new Date()),rate=(ppl[r.k]?.list||[]).filter(e=>e.day>addD(t0,-28)&&e.day<=t0).reduce((s2,e)=>s2+pts(e),0)/28,rest=x?(x.leg?x.left:0):GOAL-w.inLap,dest=x?x.leg?.to:'Rom';
+  const eta=rate>0&&rest>0&&dest?(()=>{const n=Math.ceil(rest/rate),d=dOf(addD(t0,n));return n>730?'':`<small class="eta">🔮 ${r.k===myKey()?'Bei deinem Tempo bist du':'Bei diesem Tempo ist '+esc(r.who)} ${n<=1?'morgen':n<=6?'in '+n+' Tagen':'am '+d.toLocaleDateString('de-DE',{day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})} in ${esc(dest)}</small>`})():'';
+  return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${headAv(r.k,40)}<div><b>${esc(r.who)}</b><span>${where}</span>${eta}<div class="prog"><i style="width:${pr*100}%;background:${r.c}"></i></div></div><span class="km">${fmt(x?r.v:w.inLap)}<small> km${x?' gesamt':''}</small></span></li>`}).join('')
   :'<li class="empty">Noch ist niemand losgelaufen. Mit dem ersten Eintrag erscheinst du auf der Karte.</li>');
 
  // Woche
@@ -1286,7 +1294,7 @@ function render(){
   return `<li class="ent"><span class="eav">${GS.ppl?.[ek]?headAv(ek,34):`<span class="dot" style="background:var(--${e.sport})"></span>`}<i class="esp" title="${SP[e.sport]}">${SPI[e.sport]}</i></span>
   <span><b>${esc(e.who)}</b> · ${fmt(e.km)} km ${SP[e.sport]}${e.note?` <span class="t">· ${esc(e.note)}</span>`:''}${K.length?`<span class="kwho">${K.slice(0,6).map(x=>headAv(x.k,20)).join('')}<small>${K.length===1?esc(GS.ppl?.[K[0].k]?.who||K[0].who)+' feiert das':K.length+' feiern das'}</small></span>`:''}</span>
   <span class="ekr"><button type="button" class="kudo${mine?' on':''}" data-kudo="${esc(e.id)}"${own||!mk||!GS.ppl?.[mk]||kudosErr?' disabled':''} aria-pressed="${mine}" title="${own?'Dein eigener Eintrag':'High-Five geben'}">👏${K.length?` <b>${K.length}</b>`:''}</button><span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span></span>
-  ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
+  ${can?`<span class="eact"><button type="button" class="del ed" data-ed="${esc(e.id)}" aria-label="Eintrag bearbeiten" title="Bearbeiten">✎</button><button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button></span>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
  ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();renderQuick();if(loaded)welcome();checkReview();if(loaded)news();renderAlbum();checkLevelUp();checkBadges();checkKudos();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
@@ -1311,8 +1319,14 @@ $('items').addEventListener('click',e=>{
 });
 $('more').onclick=()=>{shown+=30;render()};
 $('revBtn').onclick=()=>openReview(false);
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;const x=entries.find(y=>y.id===b.dataset.ed);if(!x)return;
+ pop(`<form class="edf" id="edF" data-id="${esc(x.id)}"><h2>Eintrag bearbeiten ✎</h2><p class="note">${esc(x.who)}</p><div class="row2"><div><label for="edS">Sportart</label><select id="edS">${Object.entries(SP).map(([k,t])=>`<option value="${k}"${k===x.sport?' selected':''}>${SPI[k]||''} ${t}</option>`).join('')}</select></div><div><label for="edK">Kilometer</label><input id="edK" type="number" inputmode="decimal" step="0.1" min="0.1" max="500" value="${x.km}" required></div></div><div class="row2"><div><label for="edD">Tag</label><input id="edD" type="date" max="${ymd(new Date())}" value="${x.day}" required></div><div><label for="edN">Notiz</label><input id="edN" type="text" maxlength="80" value="${esc(x.note||'')}"></div></div><p class="pmsg" id="edM" role="status"></p><button class="go" type="submit">Speichern</button></form>`,'')});
+document.addEventListener('submit',async e=>{if(e.target.id!=='edF')return;e.preventDefault();const f=e.target,x=entries.find(y=>y.id===f.dataset.id),km=Math.round(parseFloat(String($('edK').value).replace(',','.'))*100)/100,day=$('edD').value,sport=$('edS').value,note=$('edN').value.trim().slice(0,80);
+ if(!x||!db)return;if(!(km>0&&km<=500)){$('edM').textContent='Bitte Kilometer zwischen 0,1 und 500.';return}if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>ymd(new Date())){$('edM').textContent='Bitte ein Datum bis heute wählen.';return}
+ const d={who:x.who,sport,km,day,note};if(x.at)d.at=x.at;if(x.by)d.by=x.by;f.querySelector('button').disabled=true;
+ try{await db.doc('entries/'+x.id).set(d);f.closest('dialog').close();sfx('pop');toast('✎ Eintrag geändert')}catch(err){$('edM').textContent='Speichern ging nicht: '+(err.message||err);f.querySelector('button').disabled=false}});
 $('log').addEventListener('click',async e=>{
- const b=e.target.closest('.del');if(!b||!db)return;
+ const b=e.target.closest('.del:not(.ed)');if(!b||!db)return;
  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sicher?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='✕'}},3000);return}
  b.disabled=true;
  try{await db.doc('entries/'+b.dataset.id).delete()}catch(err){$('msg').textContent='Löschen ging nicht: '+(err.message||err);b.disabled=false}
@@ -2054,6 +2068,13 @@ function pop(html,cls,onShow){popQ.push([html,cls,onShow]);nextPop()}
 function nextPop(){if(popOpen||!popQ.length||document.querySelector('dialog[open]'))return;const [h,c,s]=popQ.shift();popOpen=true;modal(h,'pop '+(c||''),s,()=>{popOpen=false;setTimeout(nextPop,350)})}
 function xpBox(k){const l=GS.lv[k];if(!l)return '';const t=tierN(l.L),nx=TIERS[t+1];
  return `<div class="xp"><div class="xph"><span class="hav t${t} big">${av(eqOf(k),44,null,true)}<i class="lvb">${l.L}</i></span><div><b>Level ${l.L}</b><small>${fmt(l.cur)} / ${fmt(l.need)} XP bis Level ${l.L+1}</small></div></div><div class="xpbar"><i style="width:${(l.f*100).toFixed(1)}%"></i></div>${nx?`<small>Ab Level ${nx[0]}: ${nx[1]} für deinen Avatar</small>`:'<small>Höchster Rahmen erreicht ✨</small>'}</div>`}
+// ===== Tägliche Erinnerung als Kalender-Termin (.ics), ohne Server =====
+$('remBtn').onclick=()=>{const t0=LS.get('wk-rem','19:00');pop(`<div class="remf"><h2>⏰ Tägliche Erinnerung</h2><p class="note">Du bekommst jeden Tag eine Erinnerung aus deinem Kalender, mit Link direkt zur App. Wann passt es dir?</p><div class="remt">${['07:00','12:00','18:00','19:00','20:00','21:00'].map(t=>`<button type="button" data-remt="${t}" aria-pressed="${t===t0}">${t}</button>`).join('')}</div><button class="go" type="button" id="remGo">Zum Kalender hinzufügen</button><p class="note" style="font-size:13px">Auf dem iPhone öffnet sich der Kalender direkt. Auf Android die Datei antippen und mit deinem Kalender öffnen. Abbestellen: Termin im Kalender löschen.</p></div>`,'')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-remt]');if(b){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));LS.set('wk-rem',b.dataset.remt);sfx('tick');return}
+ if(e.target.id!=='remGo')return;const t=LS.get('wk-rem','19:00').replace(':',''),d=new Date(),ds=ymd(d).replace(/-/g,''),url=location.href.replace(/!admin$/,''),nm=$('who').value.trim();
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wettlauf Kumpfmuehl//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:wettlauf-'+Date.now().toString(36)+'@kumpfmuehl','DTSTAMP:'+d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Berlin:'+ds+'T'+t+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:🏃 Kilometer eintragen'+(nm?' ('+nm.replace(/[,;\\]/g,' ')+')':''),'DESCRIPTION:Schon bewegt heute? Kurz eintragen und die Serie halten.\\n'+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kilometer eintragen','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='wettlauf-erinnerung.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ e.target.closest('dialog')?.close();toast('⏰ Jetzt im Kalender bestätigen')});
 // ===== Team-Woche: jede Woche automatisch zwei ausgeglichene Teams =====
 const TEAM_SINCE='2026-12-21',TEAM_C=20;
 const TEAMN=[['🦔','Igel'],['🐇','Hasen'],['🥨','Brezn'],['🌭','Weißwürste'],['🦉','Nachteulen'],['🐓','Frühaufsteher'],['🐢','Schildkröten'],['🐆','Geparden'],['⛵','Galeeren'],['🚲','Drahtesel'],['🍕','Pizzen'],['🍝','Spaghetti'],['🦁','Löwen'],['🐺','Wölfe'],['☕','Espressi'],['🍦','Gelati']];
@@ -2099,7 +2120,7 @@ function welcome(force){
 document.addEventListener('submit',e=>{if(e.target.id!=='welF')return;e.preventDefault();const n=$('welName').value.trim();if(!n)return;$('who').value=n;try{localStorage.setItem('wk-name',n)}catch(x){}$('who').dispatchEvent(new Event('input',{bubbles:true}));e.target.closest('dialog').close();sfx('tada');confetti($('hero'),50);toast(`Hallo ${n}! 👋`)});
 document.addEventListener('click',async e=>{if(e.target.id!=='instBtn'||!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(x){}instEvt=null;e.target.closest('.winst')?.remove()});
 // Neuigkeiten für bekannte Mitspieler (einmal pro Gerät und Version)
-const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustiere wachsen','Dein Haustier wird mit deinen Kilometern größer, in 5 Stufen. Und es freut sich, wenn du aktiv bist.'],['❓','Album-Quiz','Zu jeder Albumkarte gibt es eine Frage. Richtig geraten bringt 15 Münzen.'],['🤝','Team-Woche','Jeden Montag werdet ihr in zwei Teams gelost. Das bessere Team bekommt Münzen.'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
+const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustiere wachsen','Dein Haustier wird mit deinen Kilometern größer, in 5 Stufen. Und es freut sich, wenn du aktiv bist.'],['❓','Album-Quiz','Zu jeder Albumkarte gibt es eine Frage. Richtig geraten bringt 15 Münzen.'],['🤝','Team-Woche','Jeden Montag werdet ihr in zwei Teams gelost. Das bessere Team bekommt Münzen.'],['🔮','Ankunfts-Prognose','Auf der Karte siehst du, wann du bei deinem Tempo in Rom bist.'],['✎','Einträge bearbeiten','Vertippt? Eigene Einträge lassen sich jetzt ändern.'],['⏰','Erinnerung','Unter dem Eintragen-Formular: tägliche Erinnerung in deinen Kalender.'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
 function news(){if(!loaded||!myKey()||LS.get('wk-news')===NEWS_V)return;const first=!LS.get('wk-welcome')&&!LS.get('wk-news');LS.set('wk-news',NEWS_V);if(first&&!GS.ppl?.[myKey()])return;
  pop(`<div class="news"><h2>Neu in der App ✨</h2><p class="note">Über Nacht ist einiges dazugekommen:</p><ul>${NEWS.map(([e,t,d],i)=>`<li style="--i:${i}"><span>${e}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ul><button class="go" data-close data-go2="sec-quest">Zu den Aufgaben</button></div>`,'news')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(!b)return;setTimeout(()=>$(b.dataset.go2)?.scrollIntoView({behavior:calm.matches?'auto':'smooth'}),300)});
