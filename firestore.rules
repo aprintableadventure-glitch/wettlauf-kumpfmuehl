@@ -1,0 +1,91 @@
+rules_version = '2';
+// Regeln für Wettlauf Kumpfmühl.
+// Alle Daten liegen unter groups/<Gruppen-Code>/… Wer den Code nicht kennt, kommt nicht dran.
+// Gruppen selbst lassen sich nicht auflisten.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function codeOk(code) {
+      return code.size() >= 10 && code.size() <= 40 && code.matches('[a-z0-9-]+');
+    }
+    function d() { return request.resource.data; }
+    function small() { return d().size() <= 12; }
+    function nameOk(v) { return v is string && v.size() > 0 && v.size() <= 30; }
+    function dayOk(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
+    function optStr(f, n) { return !(f in d()) || (d()[f] is string && d()[f].size() <= n); }
+    function optNum(f) { return !(f in d()) || d()[f] is number; }
+
+    // Keine Gruppen-Liste, kein Zugriff auf das Gruppen-Dokument selbst
+    match /groups/{code} {
+      allow read, write: if false;
+
+      // Einträge: anlegen, ändern, löschen
+      match /entries/{id} {
+        allow read: if codeOk(code);
+        allow create, update: if codeOk(code) && small()
+          && nameOk(d().who)
+          && d().sport in ['run', 'jog', 'row']
+          && d().km is number && d().km > 0 && d().km <= 500
+          && dayOk(d().day)
+          && optStr('note', 80) && optStr('by', 40) && optNum('at');
+        allow delete: if codeOk(code);
+      }
+
+      // Profile (Avatar, Käufe)
+      match /profiles/{id} {
+        allow read: if codeOk(code);
+        allow create, update: if codeOk(code) && small() && id.size() <= 200
+          && nameOk(d().name)
+          && (!('owned' in d()) || (d().owned is list && d().owned.size() <= 300))
+          && (!('eq' in d()) || (d().eq is map && d().eq.size() <= 20))
+          && optStr('by', 40) && optNum('at');
+        allow delete: if false;
+      }
+
+      // Einstellungen (Punkte-Faktoren)
+      match /settings/{id} {
+        allow read: if codeOk(code);
+        allow create, update: if codeOk(code) && small();
+        allow delete: if false;
+      }
+
+      // NEU: Glücksrad. Pro Person und Tag genau ein Dokument "<person>_<YYYY-MM-DD>".
+      // Nur anlegen, nie ändern oder löschen: so kann niemand nochmal drehen.
+      match /spins/{spinId} {
+        allow read: if codeOk(code);
+        allow create: if codeOk(code) && small()
+          && spinId.size() <= 220
+          && spinId.matches('[a-z0-9_]+_[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && dayOk(d().day) && spinId.matches('.*_' + d().day)
+          && nameOk(d().who)
+          && d().prize in ['coins', 'item', 'joke']
+          && d().coins in [0, 10, 20, 50, 100]
+          && (d().prize == 'coins' || d().coins == 0)
+          && d().item is string && d().item.size() <= 40
+          && (d().prize == 'item' || d().item == '')
+          && (!('seg' in d()) || (d().seg is int && d().seg >= 0 && d().seg <= 7))
+          && optStr('joke', 60) && optStr('by', 40) && optNum('at');
+        allow update, delete: if false;
+      }
+
+      // NEU: Duelle. Anlegen nur als "open"; danach darf sich nur noch der Status ändern
+      // (open -> accepted / declined / withdrawn). Löschen ist nicht erlaubt.
+      match /bets/{betId} {
+        allow read: if codeOk(code);
+        allow create: if codeOk(code) && small() && betId.size() <= 40
+          && nameOk(d().from) && nameOk(d().to) && d().from != d().to
+          && d().stake is int && d().stake >= 10 && d().stake <= 200
+          && d().metric in ['pts', 'run', 'jog', 'row']
+          && dayOk(d().week)
+          && d().status == 'open'
+          && optStr('by', 40) && optNum('at');
+        allow update: if codeOk(code) && small()
+          && resource.data.status == 'open'
+          && d().status in ['accepted', 'declined', 'withdrawn']
+          && d().diff(resource.data).affectedKeys().hasOnly(['status', 'upd'])
+          && optNum('upd');
+        allow delete: if false;
+      }
+    }
+  }
+}
