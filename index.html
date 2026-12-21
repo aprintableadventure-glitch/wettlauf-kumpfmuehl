@@ -476,6 +476,7 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .vbar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.vbar i{display:block;height:100%;border-radius:99px;background:var(--vc);transition:width .6s}
 .vwho{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px;min-height:28px;font-size:13px;color:var(--mute)}
 .vme{position:absolute;left:14px;top:-12px;background:var(--vc);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.vwait{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 16%,var(--card)),var(--card) 80%)}.vwait h3{margin:0 0 4px}.vwait p{margin:0 0 10px;font-size:15px}.vwait>div{flex:1}
 .vhist{margin:16px 0 0;padding:0;list-style:none;font-size:14px}.vhist li{padding:6px 0;border-top:1px dashed color-mix(in srgb,var(--ink) 15%,transparent)}
 @keyframes bob{50%{transform:translateY(-4px)}}
 
@@ -618,8 +619,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
    <div class="mapbox"><svg id="map" viewBox="0 0 300 440" role="img" aria-label="Zoombare Karte der Strecke von Regensburg-Kumpfmühl nach Rom mit der Position jeder Person"></svg><div class="mctl"><button type="button" id="zIn" aria-label="Hineinzoomen" title="Hineinzoomen">+</button><button type="button" id="zOut" aria-label="Herauszoomen" title="Herauszoomen">−</button><button type="button" id="zAll" aria-label="Ganze Strecke zeigen" title="Ganze Strecke">⤢</button><button type="button" id="zMe" aria-label="Zu mir springen" title="Zu mir" hidden>📍</button></div><div class="mhint" id="mHint">Mit + oder Doppelklick zoomen</div><div class="mzl" id="zLvl" hidden></div></div>
    <div>
     <ol id="racers"></ol>
-    <p class="note" id="gTxt" style="color:var(--ink);font-size:15px"></p>
-    <p class="note">Strecke ca. 1.110 km über München, Kufstein, Brenner, Verona, Bologna, Florenz und die Via Cassia. Karte vereinfacht, beim Reinzoomen erscheinen rund 40 Zwischenorte. Tipp auf eine Person zeigt sie auf der Karte. Jeder läuft seine eigene Strecke mit seinen Punkten. Nach Rom geht es wieder von vorn los, als nächste Runde.</p>
+    <p class="note">Strecke ca. 1.110 km über München, Kufstein, Brenner, Verona, Bologna, Florenz und die Via Cassia. Karte vereinfacht, beim Reinzoomen erscheinen rund 40 Zwischenorte. Tipp auf eine Person zeigt sie auf der Karte. Jeder läuft seine eigene Strecke mit seinen Punkten. Wohin es nach Rom weitergeht, entscheidet ihr in der Abstimmung.</p>
    </div>
   </div>
  </section>
@@ -1080,7 +1080,6 @@ function render(){
   const pr=x?(x.leg?x.done/x.leg.len:1):w.inLap/GOAL;
   return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${headAv(r.k,40)}<div><b>${esc(r.who)}</b><span>${where}</span><div class="prog"><i style="width:${pr*100}%;background:${r.c}"></i></div></div><span class="km">${fmt(x?r.v:w.inLap)}<small> km${x?' gesamt':''}</small></span></li>`}).join('')
   :'<li class="empty">Noch ist niemand losgelaufen. Mit dem ersten Eintrag erscheinst du auf der Karte.</li>');
- $('gTxt').textContent=racers.length?`Alle zusammen haben ${fmt(all)} Punkt-km. Damit wäre die Gruppe ${all>=GOAL?`schon ${fmt(all/GOAL)}× in Rom gewesen`:`schon bei ${where(all).a[0]}`}.`:'';
 
  // Woche
  const tw=top(wt[thisW]),lw=top(wt[lastW]);
@@ -1351,7 +1350,6 @@ function openReview(auto){
  const html=`<div class="rv"><div class="rvh"><div class="rvk">KW ${isoW(R.W)} · ${dOf(R.W).toLocaleDateString('de-DE',{day:'numeric',month:'short'})} – ${dOf(addD(R.W,6)).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</div><h2>Euer Wochen-Rückblick</h2><p>Was für eine Woche! Hier ist alles, was passiert ist.</p></div>
  <div class="rvg">
  ${card('win','🏆','Sieger der Woche',`<div class="pod">${pod.map(p=>`<div class="pd p${p===a?1:p===b?2:3}"><span class="pdav">${p===a?av(eqOf(p.k),110):headAv(p.k,46)}</span><b>${nm(p.k)}</b><small>${fmt(p.pts)} Pkt</small><i>${p===a?1:p===b?2:3}</i></div>`).join('')}</div>`,i++)}
- ${card('grp','🌍','Gemeinsam unterwegs',`<div class="rvbig"><b data-cu="${R.tot}">${fmt(R.tot)}</b> km</div><p>So weit wie ${routeAt(R.tot)}. Das sind ${fmt(R.totP)} Punkte für die Gruppe.</p>`,i++)}
  ${R.up?card('up','🚀','Größte Steigerung',`<div class="rvwho">${headAv(R.up[0],40)}<b>${nm(R.up[0])}</b></div><p>+${fmt(R.up[1])} Punkte mehr als in der Woche davor.</p>`,i++):''}
  ${R.st&&R.st[1]>1?card('fire','🔥','Längste Serie',`<div class="rvwho">${headAv(R.st[0],40)}<b>${nm(R.st[0])}</b></div><p>${R.st[1]} Tage am Stück eingetragen${R.st[1]===7?' – die ganze Woche!':'.'}</p>`,i++):''}
  ${card('fun','🤓','Zum Angeben',`<ul class="rvl">${R.rank.slice(0,5).map(p=>`<li>${headAv(p.k,26)}<span><b>${nm(p.k)}</b> kam so weit wie ${compare(p.km)} <small>(${fmt(p.km)} km)</small></span></li>`).join('')}</ul>`,i++)}
@@ -1418,7 +1416,7 @@ const WHEEL=[{t:'10',c:10,col:'#18a0c8'},{t:'🎁',it:1,col:'#e0457b'},{t:'20',c
 const JOKES=['Ein warmer Händedruck','Ein anerkennendes Nicken','Ein imaginäres Schulterklopfen','Ein Lob vom Walking Pad'];
 const METRIC={pts:'Punkte',run:'km Walking Pad',jog:'km Joggen',row:'km Rudergerät',bike:'km Fahrrad',swim:'km Schwimmen'};
 const permMsg=err=>/permission|insufficient/i.test(String(err&&(err.code||err.message)||err))?'Dafür muss der Admin erst die neuen Datenbank-Regeln einspielen. Bis dahin ist das noch gesperrt.':'Das ging gerade nicht: '+(err&&err.message||err);
-// ===== Monatliche Abstimmung: wohin nach Rom? =====
+// ===== Etappen-Abstimmung: wohin nach Rom? =====
 const DESTS=[
  ['Neapel',14.27,40.85,'🍕','Echte Pizza am Vesuv. Kalorien zählen hier nicht.'],
  ['Amalfi',14.6,40.63,'🍋','Zitronen, Steilküste und Treppen ohne Ende.'],
@@ -1449,10 +1447,6 @@ const DESTS=[
 ];
 const DI=Object.fromEntries(DESTS.map(d=>[d[0],d]));
 const ROMA=['Rom',12.5,41.9,'🏛️',''];
-const VOTE_START='2026-12';
-const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const monName=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
-const nextMon=m=>{let y=+m.slice(0,4),n=+m.slice(5)+1;if(n>12){n=1;y++}return y+'-'+pad(n)};
 const roadKm=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[2]-a[2])*r,dp=(b[1]-a[1])*r*Math.cos((a[2]+b[2])/2*r);return Math.max(5,Math.round(Math.sqrt(dl*dl+dp*dp)*R*1.25/5)*5)};
 const hashS=t=>[...t].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
 let votes={},voteErr=null,VS=null;
@@ -1463,51 +1457,65 @@ function candidates(from,visited,m){
  const n=pool.length,h=hashS(m),cut=[0,Math.ceil(n/3),Math.ceil(2*n/3),n];
  return [0,1,2].map(i=>{const g=pool.slice(cut[i],cut[i+1]);return {...g[(h>>>(i*3))%g.length],tag:['Kurz','Mittel','Weit'][i]}});
 }
-function tally(m,cands,ppl){
+const VOTE_LEAD=150,VOTE_MIN=3*864e5;
+const nm2=(ppl,k)=>esc(ppl[k]?.who||k);
+function tally(n,cands,ppl,until=Infinity){
  const by={};cands.forEach(c=>by[c.d[0]]={c,ks:[],first:Infinity});
  for(const [id,v] of Object.entries(votes)){
-  if(!v||v.month!==m||typeof v.who!=='string'||typeof v.choice!=='string')continue;
-  const k=key(v.who);if(!ppl[k]||id!==m+'_'+pid(k)||!by[v.choice])continue;
+  if(!v||v.leg!==n||typeof v.who!=='string'||typeof v.choice!=='string'||(v.at||0)>until)continue;
+  const k=key(v.who);if(!ppl[k]||id!==`L${n}_`+pid(k)||!by[v.choice])continue;
   by[v.choice].ks.push(k);by[v.choice].first=Math.min(by[v.choice].first,v.at||0);
  }
  const rows=Object.values(by),best=[...rows].sort((x,y)=>y.ks.length-x.ks.length||x.first-y.first||x.c.km-y.c.km)[0];
  return {rows,best,total:rows.reduce((s,r)=>s+r.ks.length,0)};
 }
+// Etappen-Abstimmung: startet, sobald die/der Erste nur noch 150 km vor dem aktuellen Ziel ist,
+// endet, wenn die/der Erste dort ankommt (aber frühestens nach 3 Tagen)
 function voteState(ppl){
- const cur=ymd(new Date()).slice(0,7),legs=[],hist=[],visited=new Set(['Rom']);let from=ROMA;
- for(let m=VOTE_START;m<cur;m=nextMon(m)){
-  const c=candidates(from,visited,m);if(!c.length)break;
-  const t=tally(m,c,ppl),d=t.best.c.d;
-  legs.push({from:from[0],to:d[0],em:d[3],len:t.best.c.km,month:m});hist.push({m,t,win:d});
-  visited.add(d[0]);from=d;
+ const ev=[],run={};
+ Object.entries(ppl).flatMap(([k,p])=>p.list.map(e=>[k,e])).sort((x,y)=>(x[1].at||0)-(y[1].at||0)).forEach(([k,e])=>{run[k]=(run[k]||0)+pts(e);ev.push([e.at||0,k,run[k]])});
+ const firstAt=T=>{const x=ev.find(z=>z[2]>=T);return x?{at:x[0],k:x[1]}:null};
+ const tot=Object.fromEntries(Object.keys(ppl).map(k=>[k,run[k]||0])),lead=Object.keys(tot).sort((a,b)=>tot[b]-tot[a])[0];
+ const now=Date.now(),legs=[],hist=[],visited=new Set(['Rom']);let from=ROMA,T=GOAL,n=1,open=null;
+ for(;n<60;n++){
+  const op=firstAt(T-VOTE_LEAD);if(!op)break;
+  const cands=candidates(from,visited,'L'+n+from[0]);if(!cands.length)break;
+  const cr=firstAt(T),closeAt=cr?Math.max(cr.at,op.at+VOTE_MIN):null;
+  if(closeAt!==null&&now>=closeAt){const t=tally(n,cands,ppl,closeAt),d=t.best.c.d;
+   legs.push({n,from:from[0],to:d[0],em:d[3],len:t.best.c.km});hist.push({n,from:from[0],t,win:d,first:cr.k});
+   visited.add(d[0]);from=d;T+=t.best.c.km;continue}
+  open={n,cands,t:tally(n,cands,ppl),op,cr,closeAt};break;
  }
- const cands=cur>=VOTE_START?candidates(from,visited,cur):[];
- return {cur,legs,hist,from,cands,open:cands.length?tally(cur,cands,ppl):null};
+ return {legs,hist,from,T,open,lead,leadKm:tot[lead]||0,ppl};
 }
 const legAt=e=>{for(const l of VS?.legs||[]){if(e<l.len)return {leg:l,done:e,left:l.len-e};e-=l.len}return {at:VS?.from[0]||'Rom',extra:e}};
 function renderVote(){
  if(!VS||!GS.ppl)return;
- const k=myKey(),V=VS,o=V.open,mine=o?.rows.find(r=>r.ks.includes(k));
- const chain=`<div class="vchain" aria-label="Bisherige Strecke"><span>🏁 Kumpfmühl</span><b>→</b><span>🏛️ Rom</span>${V.legs.map(l=>`<b>→</b><span>${l.em} ${esc(l.to)}</span>`).join('')}${o?'<b>→</b><span class="vq">❓</span>':''}</div>`;
- let h=chain;
- if(o){
-  const end=new Date();end.setMonth(end.getMonth()+1,1);end.setHours(0,0,0,0);const days=Math.ceil((end-new Date())/864e5);
+ const k=myKey(),V=VS,O=V.open,o=O?.t,mine=o?.rows.find(r=>r.ks.includes(k)),dest=esc(V.from[0]);
+ let h=`<div class="vchain" aria-label="Bisherige Strecke"><span>🏁 Kumpfmühl</span><b>→</b><span>🏛️ Rom</span>${V.legs.map(l=>`<b>→</b><span>${l.em} ${esc(l.to)}</span>`).join('')}<b>→</b><span class="vq">❓</span></div>`;
+ if(!O){
+  const rest=V.T-VOTE_LEAD-V.leadKm;
+  h+=`<div class="vwait"><span class="vem" aria-hidden="true">🗳️</span><div><h3>Die Wahlurne wartet</h3><p>Sobald die oder der Erste nur noch ${VOTE_LEAD} km vor ${dest} ist, stimmen alle ab, wohin es danach geht. ${V.lead&&V.leadKm>0?`Am nächsten dran: <b>${nm2(V.ppl,V.lead)}</b>, noch ${fmt(Math.max(0,rest))} km bis zum Start der Abstimmung.`:''}</p><div class="vbar"><i style="width:${Math.min(100,Math.max(0,V.leadKm-(V.T-GOAL))/(V.T-VOTE_LEAD-(V.T-GOAL))*100)}%;background:var(--sc)"></i></div></div></div>`;
+ }else{
   const max=Math.max(1,...o.rows.map(r=>r.ks.length)),cols=['#0ea5e9','#f59e0b','#e0457b'];
-  h+=`<div class="vhead"><h3>Abstimmung ${monName(V.cur)}: Wohin geht's ab ${esc(V.from[0])}?</h3><span class="vcd">${days<=1?'<b>Letzter Tag!</b>':`Noch <b>${days} Tage</b>`} · ${o.total} ${o.total===1?'Stimme':'Stimmen'}</span></div>`;
+  let st;
+  if(O.cr){const left=Math.max(0,O.closeAt-Date.now()),hrs=Math.ceil(left/36e5);st=`<b>${nm2(V.ppl,O.cr.k)}</b> ist als Erste/r in ${dest} angekommen! Noch ${hrs>24?`<b>${Math.ceil(hrs/24)} Tage</b>`:`<b>${hrs} Std.</b>`} abstimmen`}
+  else st=`Läuft, bis die oder der Erste in ${dest} ankommt. <b>${nm2(V.ppl,V.lead)}</b> hat noch ${fmt(Math.max(0,V.T-V.leadKm))} km`;
+  h+=`<div class="vhead"><h3>Etappe ${O.n+1}: Wohin geht's ab ${dest}?</h3><span class="vcd">${st} · ${o.total} ${o.total===1?'Stimme':'Stimmen'}</span></div>`;
   if(voteErr)h+=`<p class="pmsg">🔒 ${permMsg(voteErr)}</p>`;
   else if(!k)h+='<p class="pmsg">Trag oben deinen Namen ein, dann kannst du mit abstimmen.</p>';
   else if(!GS.ppl[k])h+='<p class="pmsg">Abstimmen kann, wer schon mindestens einen Eintrag hat. Also los!</p>';
   const can=!voteErr&&k&&GS.ppl[k];
   h+=`<div class="vopts">${o.rows.map((r,i)=>{const d=r.c.d,me=mine===r,lead=r.ks.length&&r===o.best;
    return `<button type="button" class="vopt${me?' mine':''}${lead?' lead':''}" style="--i:${i};--vc:${cols[i]}" data-vote="${esc(d[0])}"${can?'':' disabled'} aria-pressed="${me}">${me?'<span class="vme">Deine Stimme</span>':''}<span class="vem" aria-hidden="true">${d[3]}</span><h4>${esc(d[0])}</h4><span class="vtag">${r.c.tag}</span><span class="vkm">ca. ${fmt(r.c.km)} km</span><p>${esc(d[4])}</p><div class="vbar"><i style="width:${r.ks.length/max*100}%"></i></div><div class="vwho">${r.ks.length?r.ks.map(x=>headAv(x,26)).join(''):'Noch keine Stimme'}</div></button>`}).join('')}</div>`;
-  h+=`<p class="note">Am Monatsende gewinnt das Ziel mit den meisten Stimmen (bei Gleichstand das, das zuerst eine Stimme hatte). Ohne Stimmen geht's zum nächstgelegenen Ziel. Wer Rom erreicht hat, läuft automatisch dorthin weiter, Kilometer darüber hinaus werden mitgenommen. Deine Stimme kannst du bis Monatsende ändern.</p>`;
  }
- if(V.hist.length)h+=`<ul class="vhist">${[...V.hist].reverse().map(x=>`<li>🗓️ <b>${monName(x.m)}:</b> ${x.win[3]} ${esc(x.win[0])} ${x.t.total?`mit ${x.t.best.ks.length} von ${x.t.total} Stimmen`:'(niemand hat abgestimmt, also das nächste Ziel)'}, ${fmt(x.t.best.c.km)} km</li>`).join('')}</ul>`;
+ h+=`<p class="note">Die Abstimmung startet, wenn die oder der Erste nur noch ${VOTE_LEAD} km vor dem aktuellen Ziel ist, und endet, wenn sie oder er ankommt (frühestens nach 3 Tagen). Es gewinnt das Ziel mit den meisten Stimmen, ohne Stimmen das nächstgelegene. Jede und jeder läuft danach auf der eigenen Strecke weiter, Kilometer über das Ziel hinaus werden mitgenommen. Deine Stimme kannst du ändern, solange die Abstimmung läuft.</p>`;
+ if(V.hist.length)h+=`<ul class="vhist">${[...V.hist].reverse().map(x=>`<li>🏁 <b>Etappe ${x.n+1}:</b> ${esc(x.from)} → ${x.win[3]} ${esc(x.win[0])}, ${fmt(x.t.best.c.km)} km · ${x.t.total?`${x.t.best.ks.length} von ${x.t.total} Stimmen`:'niemand hat abgestimmt, also das nächste Ziel'}</li>`).join('')}</ul>`;
  setH('vote',h);
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-vote]');if(!b||!db||!VS?.open)return;
- const k=myKey(),p=GS.ppl[k];if(!p)return;const m=VS.cur,doc={month:m,who:p.who,choice:b.dataset.vote,at:Date.now()};if(me)doc.by=me;
- try{await db.doc('votes/'+m+'_'+pid(k)).set(doc)}catch(err){voteErr=err;renderVote()}});
+ const k=myKey(),p=GS.ppl[k];if(!p)return;const n=VS.open.n,doc={leg:n,who:p.who,choice:b.dataset.vote,at:Date.now()};if(me)doc.by=me;
+ try{await db.doc(`votes/L${n}_`+pid(k)).set(doc)}catch(err){voteErr=err;renderVote()}});
 const dayKm=(k,d)=>(GS.ppl[k]?.list||[]).filter(e=>e.day===d).reduce((s,e)=>s+e.km,0);
 const weekVal=(k,w,m,ppl=GS.ppl)=>(ppl[k]?.list||[]).filter(e=>e.day>=w&&e.day<addD(w,7)&&(m==='pts'||e.sport===m)).reduce((s,e)=>s+(m==='pts'?pts(e):e.km),0);
 function playState(ppl){
