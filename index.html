@@ -544,6 +544,8 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .welst span{font-size:26px}.welst b{display:block}.welst small{color:var(--mute)}
 .welf label{font-weight:700;display:block;margin-bottom:6px}.welf div{display:flex;gap:8px}.welf input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.welf .go{width:auto;padding:0 18px}
 .winst{margin-top:14px;padding:12px;border-radius:14px;border:1px dashed var(--line);font-size:14px}.winst p{margin:6px 0 0}.winst .ib{margin-top:8px}
+.pmood path,.pzz text{animation:floatup 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes floatup{0%{opacity:0;transform:translateY(4px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translateY(-8px) scale(1.1)}}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -574,7 +576,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
 .hwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:center;position:relative;z-index:1}
 @media(max-width:760px){.hwrap{grid-template-columns:minmax(0,1fr)}.hero{order:-1}}
 .hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:24px;background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.32);backdrop-filter:blur(6px);overflow:hidden;box-shadow:0 12px 30px rgb(0 0 0/.18);animation:up .7s both}
-.sndb{position:absolute;top:10px;right:10px;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(255 255 255/.2);backdrop-filter:blur(4px);font-size:18px;cursor:pointer;line-height:1}
+.htxt{position:relative}.htxt h1{padding-right:44px}.sndb{position:absolute;top:0;right:0;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(255 255 255/.2);backdrop-filter:blur(4px);font-size:18px;cursor:pointer;line-height:1}
 .sndb:active{transform:scale(.9)}
 .hero .hroom{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .hero{isolation:isolate;align-items:stretch;padding:0 12px 0 0;min-height:250px;grid-template-columns:var(--fw,180px) minmax(0,1fr);gap:8px}
@@ -609,8 +611,8 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
 </head>
 <body>
 <header>
- <button type="button" class="sndb" id="sndBtn" aria-pressed="true" title="Töne an/aus">🔊</button>
  <div class="wrap hwrap"><div class="htxt">
+  <button type="button" class="sndb" id="sndBtn" aria-pressed="true" title="Töne an/aus">🔊</button>
   <h1><span>Wettlauf Kumpfmühl</span><span class="runner" aria-hidden="true">🏃</span></h1>
   <p>Walking Pad, Joggen, Rudern, Radeln und Schwimmen unter Freunden. Kilometer eintragen, jeder auf eigenem Weg nach Rom, und wer holt sich diese Woche die Krone?</p>
   <div class="stats" id="stats"><div><b>–</b><span>km gesamt</span></div></div>
@@ -1027,7 +1029,8 @@ function av(eq,size,only,head,mode){
   'p-einhorn':'<path class="tail" d="M75.5 119q-6 1-6 8" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/><path d="M75.5 120q-4.5 2-4 7" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>'+lg([77,81,88,92],'#e2e8f0',123,131,2.6)+'<ellipse cx="84.5" cy="121" rx="9.5" ry="5" fill="#fff" stroke="#e2e8f0" stroke-width=".7"/><path d="M90 119l2.5-6 4-1 1.5 4.5-4 1-1.5 3.5z" fill="#fff" stroke="#e2e8f0" stroke-width=".7"/><path d="M95.5 111.8l2.5-7 .4 7.6z" fill="#f2b51d"/><path d="M91.5 113q-1.5 3-.8 6M93 111.8q-2.4 1.6-2.7 3.4" stroke="#a78bfa" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M92.2 112.3q-2.3 2.8-1.3 6" stroke="#f472b6" stroke-width="1.1" fill="none"/>'+eye(95.6,113.6,.7),
   'p-drache':'<path class="tail" d="M76 122q-6 2-8-3l-2 1 1.5-3.5 3.5.8-1.5.8q2 3 6 1.5z" fill="#16a34a"/>'+lg([78,82,87,91],'#15803d')+'<path class="wing" d="M82 118q-2-9 4-12q0 5 4 6q-3 2-8 6z" fill="#a78bfa" stroke="#7c3aed" stroke-width=".6"/><ellipse cx="84" cy="122" rx="8.5" ry="5" fill="#22c55e"/><ellipse cx="85" cy="123.5" rx="5" ry="2.6" fill="#bbf7d0"/><circle cx="93" cy="116" r="4.4" fill="#22c55e"/><path d="M90 112l.6-2.6 1.4 2M93 111.5l1-2.6 1 2.6" fill="#facc15"/>'+eye(94.4,115.4,.8)+'<circle cx="96.6" cy="117" r=".6" fill="#14532d"/>'
  };
- const pet=PETS[e.pet]?`<g transform="translate(-41 -59) scale(1.45)"><g class="pet">${PETS[e.pet]}</g></g>`:'';
+ const mood=PETS[e.pet]&&!head?(e._mood==='happy'?'<g class="pmood">'+[[80,96,0],[88,90,.5],[74,90,1]].map(([x,y,dl])=>`<path d="M${x} ${y}c-1.6-2.2-4.6-1-4 1.2.4 1.6 4 3.8 4 3.8s3.6-2.2 4-3.8c.6-2.2-2.4-3.4-4-1.2z" fill="#f43f5e" style="animation-delay:${dl}s"/>`).join('')+'</g>':e._mood==='sleepy'?'<g class="pzz" font-family="Barlow Condensed,sans-serif" font-weight="800" fill="#64748b"><text x="80" y="100" font-size="7">z</text><text x="85" y="94" font-size="9" style="animation-delay:.6s">z</text><text x="91" y="87" font-size="11" style="animation-delay:1.2s">Z</text></g>':''):'';
+ const pet=PETS[e.pet]?`<g transform="translate(-41 -59) scale(1.45)"><g class="pet">${PETS[e.pet]}</g></g>${mood}`:'';
  const shadow='<ellipse cx="50" cy="131" rx="27" ry="4.4" fill="rgb(0 0 0/.08)"/><ellipse cx="50" cy="131" rx="20" ry="3" fill="rgb(0 0 0/.1)"/>';
  const defs=`<defs><radialGradient id="${id}h" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${L(sk)}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk,-.12)}"/></radialGradient><radialGradient id="${id}v" cx=".5" cy=".3" r=".9"><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></radialGradient></defs>`;
  const ln='stroke="rgb(40 20 10/.4)" stroke-width=".6" stroke-linejoin="round"';
@@ -1170,7 +1173,9 @@ function renderHero(){
  const w=wallet(k),p=ctx?.ppl[k],l=GS.lv?.[k],nm=esc(p?.who||$('who').value.trim()),t=ymd(new Date());
  const today=p?p.list.filter(e=>e.day===t).reduce((s,e)=>s+e.km,0):0,cur=p?.cur||0;
  const msg=today>=5?'Stark, heute schon '+fmt(today)+' km! 💪':today>0?`Heute ${fmt(today)} km. Ab 5 km darfst du am Glücksrad drehen.`:cur>=2?`Deine Flamme brennt seit ${cur} Tagen. Heute eintragen hält sie am Leben!`:'Bereit für ein paar Kilometer?';
- el.innerHTML=`${heroRoom(w.eq)}<div class="hav2" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,252,null,false,'nobg')}</div><div class="htx"><h2>${hi}, ${nm}! <span class="wave">👋</span></h2><p class="hsub">${esc(IT[w.eq.title]?.n||'')}${IT[w.eq.title]?' · ':''}${msg}</p><div class="hchips">${l?`<span>⭐ Level ${l.L}</span>`:''}<span>${COIN}${fmt(w.coins)}</span>${cur>=2?`<span>🔥 ${cur} Tage</span>`:''}${GS.qs?.[k]?`<span class="hq" data-go="sec-quest" role="button" tabindex="0">🎯 ${GS.qs[k].today.filter(x=>x.ok).length}/3</span>`:''}</div><div class="hbtn"><button type="button" data-go="sec-shop">🎨 Figur anpassen</button><button type="button" class="alt" data-go="sec-in">✏️ Eintragen</button></div></div>`;fitHero();
+ const lastDay=p?p.list.reduce((m,e)=>e.day>m?e.day:m,''):'',idle=lastDay?Math.round((dOf(t)-dOf(lastDay))/864e5):99,petOn=w.eq.pet&&w.eq.pet!=='p-0';
+ const mood=!petOn?'':idle<=1?'happy':idle>=3?'sleepy':'',petN=petOn?IT[w.eq.pet]?.n||'Haustier':'';
+ el.innerHTML=`${heroRoom(w.eq)}<div class="hav2" data-st="${esc(k)}" title="Deine Statistik">${av({...w.eq,_mood:mood},252,null,false,'nobg')}</div><div class="htx"><h2>${hi}, ${nm}! <span class="wave">👋</span></h2><p class="hsub">${esc(IT[w.eq.title]?.n||'')}${IT[w.eq.title]?' · ':''}${msg}</p><div class="hchips">${l?`<span>⭐ Level ${l.L}</span>`:''}<span>${COIN}${fmt(w.coins)}</span>${cur>=2?`<span>🔥 ${cur} Tage</span>`:''}${petOn&&mood?`<span title="${esc(petN)}: ${mood==='happy'?'freut sich über deine Kilometer':'langweilt sich. Ein paar Kilometer wecken es auf!'}">${mood==='happy'?'💕 glücklich':'💤 müde'}</span>`:''}${GS.qs?.[k]?`<span class="hq" data-go="sec-quest" role="button" tabindex="0">🎯 ${GS.qs[k].today.filter(x=>x.ok).length}/3</span>`:''}</div><div class="hbtn"><button type="button" data-go="sec-shop">🎨 Figur anpassen</button><button type="button" class="alt" data-go="sec-in">✏️ Eintragen</button></div></div>`;fitHero();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#hero [data-go]');if(!b)return;const g=b.dataset.go;if(g==='who'){$('who').scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'center'});$('who').focus({preventScroll:true});return}const s=$(g);if(s)s.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'})});
 function render(){
