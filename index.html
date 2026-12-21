@@ -549,6 +549,10 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .cal{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}.calc,.calw{display:grid;grid-template-rows:repeat(7,1fr);gap:3px}.calw b{font-size:10px;color:var(--mute);line-height:13px;font-weight:600;padding-right:3px}
 .calc i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.calc i.on{background:color-mix(in srgb,#10b981 var(--a),color-mix(in srgb,var(--ink) 8%,transparent))}.calc i.fut{background:none;border:1px dashed var(--line)}
 .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.recs div{padding:10px;border-radius:14px;background:color-mix(in srgb,var(--c-go) 10%,var(--card));display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}.recs span{grid-row:span 2;font-size:22px}.recs b{font-size:17px}.recs small{color:var(--mute);font-size:12px}
+.qpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px}.qpl{font-size:12px;color:var(--mute);margin-right:2px}.qpl:not(:first-child){margin-left:6px}
+.qp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 11px;font:600 13px Barlow,sans-serif;cursor:pointer}.qp.on{background:color-mix(in srgb,var(--c-or) 18%,var(--card));border-color:var(--c-or)}.qp:active{transform:scale(.94)}
+.saved{text-align:left;display:grid;gap:5px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#10b981 12%,var(--card));border:1px solid color-mix(in srgb,#10b981 35%,transparent);animation:vin .5s;font-size:14px;margin-top:6px}
+.saved .sc{display:inline-flex;align-items:center;gap:3px;color:var(--mute);font-size:13px}.saved svg{width:14px;height:14px}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -643,6 +647,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
     <div><label for="km">Kilometer</label><input type="number" id="km" min="0.1" max="500" step="0.01" inputmode="decimal" placeholder="10,5" required></div>
     <div><label for="day">Datum</label><input type="date" id="day" required></div>
    </div>
+   <div class="qpick" id="qpick"></div>
    <label for="note">Notiz (optional)</label>
    <input type="text" id="note" maxlength="80" placeholder="z. B. beim Serienschauen">
    <button class="go" id="go" type="submit" disabled>Speichern</button>
@@ -1256,7 +1261,7 @@ function render(){
   <span class="ekr"><button type="button" class="kudo${mine?' on':''}" data-kudo="${esc(e.id)}"${own||!mk||!GS.ppl?.[mk]||kudosErr?' disabled':''} aria-pressed="${mine}" title="${own?'Dein eigener Eintrag':'High-Five geben'}">👏${K.length?` <b>${K.length}</b>`:''}</button><span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span></span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();if(loaded)welcome();checkReview();renderAlbum();checkLevelUp();checkBadges();checkKudos();
+ ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();renderQuick();if(loaded)welcome();checkReview();renderAlbum();checkLevelUp();checkBadges();checkKudos();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)}, 1 km Rudern als ${fmt(FX.row)}, 1 km Fahrrad als ${fmt(FX.bike)} und 1 km Schwimmen als ${fmt(FX.swim)} Punkte. Die Faktoren gleichen grob aus, wie anstrengend ein Kilometer ist: Auf dem Rudergerät kommt man etwa doppelt so weit wie zu Fuß, mit dem Rad gut dreimal so weit, und 1 km Schwimmen ist ungefähr so anstrengend wie 4 km Laufen. Die Ranglisten für die einzelnen Sportarten zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -1264,7 +1269,7 @@ function render(){
 }
 
 document.addEventListener('change',e=>{if(e.target.name==='fs'||e.target.name==='ft')render();if(e.target.name==='cat')renderShop()});
-$('who').addEventListener('input',()=>{if(ctx){renderStats();renderHero();renderShop();renderAlbum();renderPlay();renderVote();renderQuests()}});
+$('who').addEventListener('input',()=>{if(ctx){renderStats();renderHero();renderShop();renderAlbum();renderPlay();renderVote();renderQuests();renderQuick()}});
 $('items').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled||!db)return;
  const k=key($('who').value||'');if(!k)return;
@@ -1293,6 +1298,31 @@ $('fxSave').onclick=async()=>{
  $('fxSave').disabled=false;
 };
 
+// Schnellauswahl: letzte Einträge und Datum
+function renderQuick(){const el=$('qpick');if(!el)return;const k=myKey(),L=(GS.ppl?.[k]?.list||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+ const seen=new Set(),rec=[];for(const e of L){const t=e.sport+'|'+e.km;if(!seen.has(t)){seen.add(t);rec.push(e)}if(rec.length>=3)break}
+ const t=ymd(new Date()),y=addD(t,-1),d=$('day').value;
+ setH('qpick',`${rec.length?`<span class="qpl">Nochmal:</span>${rec.map(e=>`<button type="button" class="qp" data-qs="${e.sport}" data-qk="${e.km}">${SPI[e.sport]} ${fmt(e.km)} km</button>`).join('')}`:''}<span class="qpl">Tag:</span><button type="button" class="qp${d===t?' on':''}" data-qd="${t}">Heute</button><button type="button" class="qp${d===y?' on':''}" data-qd="${y}">Gestern</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('.qp');if(!b)return;
+ if(b.dataset.qs){const r=$('s-'+b.dataset.qs);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}$('km').value=b.dataset.qk;$('km').focus()}
+ if(b.dataset.qd){$('day').value=b.dataset.qd;$('day').dispatchEvent(new Event('change',{bubbles:true}))}sfx('tick');renderQuick()});
+document.addEventListener('change',e=>{if(e.target.id==='day')renderQuick()});
+// Was hat der Eintrag gebracht?
+function savedCard(k,doc,streak){
+ const all=[...entries.filter(e=>e.id!==doc.id),doc],tw=wk(ymd(new Date())),inW=e=>wk(e.day)===tw;
+ const wt=W=>{const m={};for(const e of W)if(inW(e)){const kk=key(e.who);m[kk]=(m[kk]||0)+pts(e)}return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const before=wt(all.filter(e=>e.id!==doc.id)),after=wt(all),rA=after.findIndex(x=>x[0]===k),rB=before.findIndex(x=>x[0]===k);
+ const passed=inW(doc)?before.filter((x,i)=>(rB<0||i<rB)&&i>=rA&&x[0]!==k).map(x=>GS.ppl?.[x[0]]?.who||x[0]):[];
+ const P=pts(doc),tot=all.filter(e=>key(e.who)===k).reduce((a,e)=>a+pts(e),0),w=where0(tot);
+ const g=goalOf(k),kmW=all.filter(e=>key(e.who)===k&&inW(e)).reduce((a,e)=>a+e.km,0);
+ const L=[`<b>✅ Gespeichert: ${fmt(doc.km)} km ${SP[doc.sport]}</b> <span class="sc">+${fmt(P)} Punkte · +${Math.floor(tot)-Math.floor(tot-P)} ${COIN}</span>`];
+ if(inW(doc)&&rA>=0)L.push(`🏆 Diese Woche Platz <b>${rA+1}</b> von ${after.length}${passed.length?`. Du hast <b>${passed.map(esc).join(', ')}</b> überholt!`:rA===0?'. Ganz vorne! 👑':''}`);
+ if(w)L.push(`🗺️ ${w}`);
+ if(g)L.push(`🎯 Wochenziel: ${fmt(Math.min(kmW,g))} von ${g} km${kmW>=g?' geschafft! 🎉':''}`);
+ if(streak>=2)L.push(`🔥 ${streak} Tage in Folge`);
+ return `<div class="saved">${L.map(x=>`<div>${x}</div>`).join('')}</div>`;
+}
+const where0=v=>{if(v>=GOAL){const x=legAt(v-GOAL);return x.leg?`Unterwegs nach ${x.leg.to}, noch ${fmt(x.left)} km`:`Angekommen in ${x.at}!`}let i=0;while(i<STOPS.length-2&&STOPS[i+1][1]<=v)i++;return `Noch ${fmt(STOPS[i+1][1]-v)} km bis ${STOPS[i+1][0]}`};
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!db)return;
  const who=$('who').value.trim(),km=parseFloat(String($('km').value).replace(',','.')),day=$('day').value;
@@ -1306,7 +1336,7 @@ $('f').addEventListener('submit',async e=>{
   try{localStorage.setItem('wk-name',who)}catch(x){}
   $('km').value='';$('note').value='';
   const p=people()[key(who)],s=p?streaks(p.list).cur:0;
-  $('msg').textContent=`Gespeichert: ${fmt(doc.km)} km ${SP[doc.sport]}. ${s>=2?`Serie: ${s} Tage in Folge!`:'Stark!'}`;
+  $('msg').innerHTML=savedCard(key(who),{...doc,id},s);
   confetti($('go'),50);toast(`+${fmt(doc.km)} km ${s>=2?'🔥 '+s+' Tage in Folge':'💪'}`);
  }catch(err){$('msg').textContent=(['bike','swim'].includes(doc.sport)&&/permission|insufficient/i.test(String(err&&(err.code||err.message)||err)))?'Fahrrad und Schwimmen gehen erst, wenn der Admin die neuen Datenbank-Regeln eingespielt hat.':'Speichern ging nicht: '+(err.message||err)}
  $('go').disabled=false;
