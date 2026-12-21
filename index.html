@@ -530,6 +530,7 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 @keyframes pulse2{50%{transform:scale(1.04);box-shadow:0 0 0 8px color-mix(in srgb,var(--c-or) 18%,transparent)}}
 .duelf.flash{animation:flashb 1.2s}@keyframes flashb{30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c-or) 45%,transparent);border-radius:16px}}
 .ib.rev{animation:pulse2 1.6s ease-in-out infinite}
+.rvf{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.rvf .go{flex:1 1 240px}.ib.shr{min-height:48px;padding:0 18px;font-weight:700}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
 .prz{display:grid;place-items:center;min-height:120px}.prz .av{border-radius:14px;animation:lvpop .9s cubic-bezier(.2,1.6,.4,1) both}
@@ -1456,6 +1457,44 @@ function reviewData(){
  const bm={};for(const e of inW){const m=e.day.slice(0,7);if(m>=BOSS_START)bm[m]=(bm[m]||0)+pts(e)}
  return {W,thisW,rank,up,st,bestDay,tot,totP,cards,duels,ppl:GS.ppl,boss:Object.entries(bm)};
 }
+// ===== Rückblick als Bild (für WhatsApp & Co.) =====
+const svgImg=svg=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});
+async function reviewImage(R){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const F=(w,s,f='Barlow, system-ui, sans-serif')=>`${w} ${s}px ${f}`,FC=(s)=>`800 ${s}px "Barlow Condensed", Barlow, system-ui, sans-serif`;
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b5d7a');g.addColorStop(.35,'#18a0c8');g.addColorStop(.7,'#8b5cf6');g.addColorStop(1,'#e0457b');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.globalAlpha=.12;x.fillStyle='#fff';for(let i=0;i<40;i++){const a=hashS('s'+i);x.beginPath();x.arc(a%W,(a>>>8)%H,4+(a>>>16)%10,0,7);x.fill()}x.globalAlpha=1;
+ const rr=(X,Y,w,h,r,f)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=f;x.fill()};
+ x.fillStyle='#fff';x.textAlign='center';x.font=FC(96);x.fillText('Wochen-Rückblick',W/2,150);
+ x.font=F(600,36);x.globalAlpha=.9;x.fillText(`KW ${isoW(R.W)} · ${dOf(R.W).toLocaleDateString('de-DE',{day:'numeric',month:'short'})} – ${dOf(addD(R.W,6)).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}`,W/2,205);x.globalAlpha=1;
+ const nm=k=>R.ppl[k]?.who||k,[a,b,cc]=R.rank;
+ // Podest
+ const pod=[[b,2,250,'#cbd5e1',150],[a,1,540,'#f2b51d',220],[cc,3,830,'#d97706',110]];
+ for(const [p,n,cx,col,hh] of pod){if(!p)continue;const base=820;
+  rr(cx-130,base-hh,260,hh,22,col);x.fillStyle='rgb(255 255 255/.9)';x.font=FC(90);x.fillText(n,cx,base-hh/2+32);
+  const sz=n===1?250:190,img=await svgImg(av(eqOf(p.k),sz,null,n!==1));
+  if(img){const w=n===1?sz*100/140:sz,h=sz;x.save();x.shadowColor='rgb(0 0 0/.3)';x.shadowBlur=24;x.drawImage(img,cx-w/2,base-hh-h-95,w,h);x.restore()}
+  x.fillStyle='#fff';x.font=F(800,n===1?44:36);x.fillText(nm(p.k).slice(0,14),cx,base-hh-52);x.font=F(600,28);x.globalAlpha=.85;x.fillText(`${fmt(p.pts)} Punkte`,cx,base-hh-14);x.globalAlpha=1}
+ // Liste
+ rr(70,860,940,330,32,'rgb(255 255 255/.16)');
+ x.textAlign='left';x.font=F(800,34);x.fillStyle='#fff';x.fillText('🏁 Die ganze Woche',110,915);
+ R.rank.slice(0,5).forEach((p,i)=>{const y=970+i*48;x.font=F(700,32);x.fillStyle='#fff';x.fillText(`${i+1}. ${nm(p.k).slice(0,18)}`,110,y);x.textAlign='right';x.font=F(600,30);x.globalAlpha=.9;x.fillText(`${fmt(p.km)} km · ${fmt(p.pts)} Pkt`,970,y);x.globalAlpha=1;x.textAlign='left'});
+ x.textAlign='center';x.font=F(700,34);x.fillStyle='#fff';
+ const hl=R.up?`🚀 Größte Steigerung: ${nm(R.up[0])} (+${fmt(R.up[1])})`:R.st&&R.st[1]>1?`🔥 Längste Serie: ${nm(R.st[0])}, ${R.st[1]} Tage`:'';
+ if(hl)x.fillText(hl,W/2,1245);
+ x.font=FC(44);x.globalAlpha=.95;x.fillText('🏃 Wettlauf Kumpfmühl',W/2,1310);x.globalAlpha=1;
+ return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function shareReview(btn){
+ const R=reviewData();if(!R)return;btn.disabled=true;const t=btn.textContent;btn.textContent='Bild wird gemalt …';
+ try{const blob=await reviewImage(R),name=`rueckblick-kw${isoW(R.W)}.png`,file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Wochen-Rückblick',text:`Unser Wochen-Rückblick KW ${isoW(R.W)} 🏃`})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('📸 Bild gespeichert')}
+  sfx('pop')}
+ catch(e){if(e&&e.name!=='AbortError')toast('Teilen ging gerade nicht')}
+ btn.disabled=false;btn.textContent=t;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#rvShare');if(b)shareReview(b)});
 function openReview(auto){
  const R=reviewData();
  if(!R){if(!auto)modal(`<div class="rv"><div class="rvh"><h2>Wochen-Rückblick</h2><p>Letzte Woche hat niemand eingetragen. Diese Woche wird besser!</p></div></div>`,'wide');return}
@@ -1474,7 +1513,7 @@ function openReview(auto){
  ${R.boss.length?card('boss','👾','Boss-Schaden',R.boss.map(([m,v])=>{const x=GS.boss.months[m],n=esc(BOSSES[bossMi(m)].n);return `<p>${n}: <b>${fmt(v)}</b> Schaden${x?(x.def?' – besiegt! 🏆':`, noch ${fmt(Math.ceil(x.hp-x.dmg))} Lebenspunkte übrig.`):''}</p>`}).join(''),i++):''}
  ${R.cards.length?card('alb','🖼️','Neue Album-Karten',`<ul class="rvl">${R.cards.slice(0,8).map(([k,c])=>`<li>${headAv(k,26)}<span><b>${nm(k)}</b> hat ${c[2]} ${esc(c[0])} erreicht</span></li>`).join('')}</ul>`,i++):''}
  ${R.duels.length?card('duel','⚔️','Duelle',`<ul class="rvl">${R.duels.map(d=>`<li><span>${d.win?`<b>${nm(d.win)}</b> gewinnt gegen ${nm(d.win===d.fk?d.tk:d.fk)} und kassiert ${d.stake} Münzen`:`${nm(d.fk)} gegen ${nm(d.tk)}: Unentschieden!`}</span></li>`).join('')}</ul>`,i++):''}
- </div><div class="rvf"><button class="go" data-close>Auf in die neue Woche!</button></div></div>`;
+ </div><div class="rvf"><button class="ib shr" type="button" id="rvShare">📤 Als Bild teilen</button><button class="go" data-close>Auf in die neue Woche!</button></div></div>`;
  modal(html,'wide rvpop',d=>{if(auto)confetti(d.querySelector('.pd.p1'),60);
   if(!calm.matches)d.querySelectorAll('[data-cu]').forEach(b=>{const to=+b.dataset.cu,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})});
 }
