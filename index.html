@@ -531,6 +531,7 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .duelf.flash{animation:flashb 1.2s}@keyframes flashb{30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c-or) 45%,transparent);border-radius:16px}}
 .ib.rev{animation:pulse2 1.6s ease-in-out infinite}
 .rvf{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.rvf .go{flex:1 1 240px}.ib.shr{min-height:48px;padding:0 18px;font-weight:700}
+.bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
 .prz{display:grid;place-items:center;min-height:120px}.prz .av{border-radius:14px;animation:lvpop .9s cubic-bezier(.2,1.6,.4,1) both}
@@ -847,17 +848,28 @@ function weekTotals(){
 const top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);
 
 const BADGES=[
- {n:'Erster Schritt',d:'Erster Eintrag',c:'#18a0c8',t:p=>p.list.length>0},
- {n:'100 km',d:'100 km insgesamt',c:'#ff5a36',t:p=>p.km>=100},
- {n:'500 km',d:'500 km insgesamt',c:'#c2410c',t:p=>p.km>=500},
- {n:'Marathon',d:'42,2 km an einem Tag',c:'#7c3aed',t:p=>p.maxDay>=42.195},
- {n:'Frühaufsteher',d:'Vor 7 Uhr eingetragen',c:'#f2b51d',t:p=>p.list.some(e=>e.at&&new Date(e.at).getHours()<7)},
- {n:'Nachteule',d:'Nach 22 Uhr eingetragen',c:'#334155',t:p=>p.list.some(e=>e.at&&new Date(e.at).getHours()>=22)},
- {n:'Wochenserie',d:'7 Tage in Folge',c:'#ff5a36',t:p=>p.best>=7},
- {n:'Allrounder',d:'Zwei Sportarten genutzt',c:'#0b5d7a',t:p=>p.both},
- {n:'Wochensieger',d:'Eine Woche gewonnen',c:'#f2b51d',t:p=>p.wins>0}
+ {e:'👣',n:'Erster Schritt',d:'Erster Eintrag',c:'#18a0c8',t:p=>p.list.length>0},
+ {e:'💯',n:'100 km',d:'100 km insgesamt',c:'#ff5a36',t:p=>p.km>=100},
+ {e:'🏅',n:'500 km',d:'500 km insgesamt',c:'#c2410c',t:p=>p.km>=500},
+ {e:'🏃',n:'Marathon',d:'42,2 km an einem Tag',c:'#7c3aed',t:p=>p.maxDay>=42.195},
+ {e:'🌅',n:'Frühaufsteher',d:'Vor 7 Uhr eingetragen',c:'#f2b51d',t:p=>p.list.some(e=>e.at&&new Date(e.at).getHours()<7)},
+ {e:'🦉',n:'Nachteule',d:'Nach 22 Uhr eingetragen',c:'#334155',t:p=>p.list.some(e=>e.at&&new Date(e.at).getHours()>=22)},
+ {e:'🔥',n:'Wochenserie',d:'7 Tage in Folge',c:'#ff5a36',t:p=>p.best>=7},
+ {e:'🔀',n:'Allrounder',d:'Zwei Sportarten genutzt',c:'#0b5d7a',t:p=>p.both},
+ {e:'👑',n:'Wochensieger',d:'Eine Woche gewonnen',c:'#f2b51d',t:p=>p.wins>0},
+ {e:'🚴',n:'Radler',d:'100 km Fahrrad',c:'#16a34a',t:p=>spKm(p,'bike')>=100},
+ {e:'🏊',n:'Wasserratte',d:'5 km geschwommen',c:'#6366f1',t:p=>spKm(p,'swim')>=5},
+ {e:'🚣',n:'Galeerenprofi',d:'100 km gerudert',c:'#0b5d7a',t:p=>spKm(p,'row')>=100},
+ {e:'🚶',n:'Pad-Legende',d:'250 km Walking Pad',c:'#ff5a36',t:p=>spKm(p,'run')>=250},
+ {e:'🖐️',n:'Fünfkampf',d:'Alle fünf Sportarten genutzt',c:'#e0457b',t:p=>new Set(p.list.map(e=>e.sport)).size>=5},
+ {e:'📆',n:'Monatsserie',d:'30 Tage in Folge',c:'#c2410c',t:p=>p.best>=30},
+ {e:'🏛️',n:'Rom erreicht',d:'Eigene Strecke bis Rom geschafft',c:'#d9a35f',t:p=>p.list.reduce((s,e)=>s+pts(e),0)>=GOAL},
+ {e:'🌍',n:'1000 km',d:'1000 km insgesamt',c:'#7c3aed',t:p=>p.km>=1000},
+ {e:'🎯',n:'Aufgabenprofi',d:'50 Aufgaben geschafft',c:'#10b981',t:p=>(p.qs||questState(p)).done>=50},
+ {e:'⚡',n:'Doppelschicht',d:'Zwei Sportarten an einem Tag',c:'#f59e0b',t:p=>{const m={};for(const e of p.list)(m[e.day]||(m[e.day]=new Set)).add(e.sport);return Object.values(m).some(x=>x.size>=2)}}
 ];
-const medal=(c,i)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 2h6l4 12h-6zM32 2h-6l-4 12h6z" fill="${c}" opacity=".55"/><circle cx="24" cy="30" r="15" fill="${c}"/><circle cx="24" cy="30" r="10.5" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="24" y="35" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="15" fill="#fff">${i}</text></svg>`;
+const spKm=(p,s)=>p.list.filter(e=>e.sport===s).reduce((a,e)=>a+e.km,0);
+const medal=(c,i)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 2h6l4 12h-6zM32 2h-6l-4 12h6z" fill="${c}" opacity=".55"/><circle cx="24" cy="30" r="15" fill="${c}"/><circle cx="24" cy="30" r="10.5" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="24" y="35" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="${typeof i==='number'?15:14}" fill="#fff">${i}</text></svg>`;
 
 const SKIN=['#f5d0b5','#e0a97e','#a86b46','#6b4129'];
 const it=(cat,list)=>list.map(([id,n,p,o])=>({id,cat,n,p,...(o||{})}));
@@ -1212,7 +1224,7 @@ function render(){
 
  // Abzeichen
  const list=Object.values(ppl);
- $('badges').innerHTML=BADGES.map((b,j)=>{const got=list.filter(b.t).map(p=>esc(p.who));return `<div class="bd${got.length?'':' no'}">${medal(got.length?b.c:'#94a3b8',j+1)}<b>${b.n}</b><span>${b.d}</span><div class="got">${got.length?got.join(', '):'Noch niemand'}</div></div>`}).join('');
+ $('badges').innerHTML=BADGES.map((b,j)=>{const got=list.filter(b.t).map(p=>esc(p.who));return `<div class="bd${got.length?'':' no'}">${medal(got.length?b.c:'#94a3b8',b.e||j+1)}<b>${b.n}</b><span>${b.d}</span><div class="got">${got.length?got.join(', '):'Noch niemand'}</div></div>`}).join('');
 
  // Log
  const sorted=[...entries].sort((a,b)=>b.day.localeCompare(a.day)||(b.at||0)-(a.at||0));
@@ -1223,7 +1235,7 @@ function render(){
   <span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();checkReview();renderAlbum();checkLevelUp();
+ ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();checkReview();renderAlbum();checkLevelUp();checkBadges();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)}, 1 km Rudern als ${fmt(FX.row)}, 1 km Fahrrad als ${fmt(FX.bike)} und 1 km Schwimmen als ${fmt(FX.swim)} Punkte. Die Faktoren gleichen grob aus, wie anstrengend ein Kilometer ist: Auf dem Rudergerät kommt man etwa doppelt so weit wie zu Fuß, mit dem Rad gut dreimal so weit, und 1 km Schwimmen ist ungefähr so anstrengend wie 4 km Laufen. Die Ranglisten für die einzelnen Sportarten zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -1558,7 +1570,7 @@ function openStats(k){
  <svg class="stc" viewBox="0 0 ${VW} ${H+20}" role="img" aria-label="Kilometer pro Woche in den letzten 12 Wochen, Tabelle folgt">${grid}${bars}</svg>
  <div class="key">${STK.map(s=>`<span><i style="background:${SPC[s]}"></i>${SP[s]} ${fmt(sp[s])} km</span>`).join('')}</div>
  <h3>Lieblings-Wochentage <small class="note">(km)</small></h3><div class="heat">${wd.map((v,i)=>`<span style="--a:${(v/wmx*85).toFixed(0)}%;--i:${i}" title="${wdN[i]}: ${fmt(v)} km"><b>${wdN[i]}</b><small>${fmt(Math.round(v))}</small></span>`).join('')}</div>
- <h3>Abzeichen</h3><div class="stb">${badges.length?badges.map(b=>`<span title="${esc(b.d)}">${medal(b.c,BADGES.indexOf(b)+1)}${esc(b.n)}</span>`).join(''):'<p class="note">Noch keine Abzeichen. Das ändert sich schnell!</p>'}</div>
+ <h3>Abzeichen</h3><div class="stb">${badges.length?badges.map(b=>`<span title="${esc(b.d)}">${medal(b.c,b.e||BADGES.indexOf(b)+1)}${esc(b.n)}</span>`).join(''):'<p class="note">Noch keine Abzeichen. Das ändert sich schnell!</p>'}</div>
  <table class="sr-only"><caption>Kilometer pro Woche</caption><tr><th>Woche ab</th>${STK.map(s=>`<th>${SP[s]}</th>`).join('')}</tr>${weeks.map(w=>`<tr><td>${w.w}</td>${STK.map(s=>`<td>${fmt(w[s])}</td>`).join('')}</tr>`).join('')}</table></div>`,'wide stpop',d=>{
   const tip=d.querySelector('.sttip'),show=g=>{d.querySelectorAll('.wb.on').forEach(x=>x.classList.remove('on'));g.classList.add('on');tip.textContent=g.dataset.tip};
   d.querySelectorAll('.wb').forEach(g=>{g.addEventListener('pointerenter',()=>show(g));g.addEventListener('click',()=>show(g));g.addEventListener('focus',()=>show(g))});
@@ -1902,11 +1914,19 @@ function xpBox(k){const l=GS.lv[k];if(!l)return '';const t=tierN(l.L),nx=TIERS[t
 function computeGame(ppl){
  const lv={},boss=bossState(ppl),pl=playState(ppl);
  for(const k in ppl){const p=ppl[k],P0=p.list.reduce((s,e)=>s+pts(e),0);
-  p.badgeN=BADGES.filter(b=>b.t(p)).length;
   p.qs=questState(p);
+  p.badgeN=BADGES.filter(b=>b.t(p)).length;
   p.xp=P0+30*p.wins+15*p.ups+5*p.best+20*p.badgeN+50*(boss.won[k]||[]).length+5*p.qs.done;
   lv[k]=lvOf(p.xp)}
  GS={ppl,lv,boss,...pl,qs:Object.fromEntries(Object.entries(ppl).map(([k,p])=>[k,p.qs]))};
+}
+// neue Abzeichen feiern (einmal pro Gerät)
+function checkBadges(){
+ const k=myKey(),p=GS.ppl?.[k];if(!loaded||!p)return;
+ const sk='wk-bd-'+k,have=BADGES.filter(b=>b.t(p)).map(b=>b.n),old=LS.get(sk,null);
+ LS.set(sk,JSON.stringify(have));if(old===null)return;let prev=[];try{prev=JSON.parse(old)}catch(e){}
+ const nw=BADGES.filter(b=>have.includes(b.n)&&!prev.includes(b.n));
+ if(nw.length){sfx('tada');pop(`<div class="lvup"><div class="burst" aria-hidden="true">${'<i></i>'.repeat(12)}</div><div class="bdnew">${nw.map(b=>`<span>${medal(b.c,b.e)}</span>`).join('')}</div><h2>${nw.length===1?'Neues Abzeichen!':nw.length+' neue Abzeichen!'}</h2><p>${nw.map(b=>`<b>${esc(b.n)}</b>: ${esc(b.d)}`).join('<br>')}</p><button class="go" data-close>Stark!</button></div>`,'',d=>confetti(d,50))}
 }
 function checkLevelUp(){
  const k=myKey(),l=GS.lv[k];if(!loaded||!k||!l)return;
