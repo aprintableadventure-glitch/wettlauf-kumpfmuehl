@@ -546,6 +546,9 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .winst{margin-top:14px;padding:12px;border-radius:14px;border:1px dashed var(--line);font-size:14px}.winst p{margin:6px 0 0}.winst .ib{margin-top:8px}
 .pmood path,.pzz text{animation:floatup 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes floatup{0%{opacity:0;transform:translateY(4px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translateY(-8px) scale(1.1)}}
+.cal{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}.calc,.calw{display:grid;grid-template-rows:repeat(7,1fr);gap:3px}.calw b{font-size:10px;color:var(--mute);line-height:13px;font-weight:600;padding-right:3px}
+.calc i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.calc i.on{background:color-mix(in srgb,#10b981 var(--a),color-mix(in srgb,var(--ink) 8%,transparent))}.calc i.fut{background:none;border:1px dashed var(--line)}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.recs div{padding:10px;border-radius:14px;background:color-mix(in srgb,var(--c-go) 10%,var(--card));display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}.recs span{grid-row:span 2;font-size:22px}.recs b{font-size:17px}.recs small{color:var(--mute);font-size:12px}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -1578,6 +1581,15 @@ function openStats(k){
  // Wochentage
  const wd=[0,0,0,0,0,0,0];for(const e of L)wd[(dOf(e.day).getDay()+6)%7]+=e.km;const wmx=Math.max(1,...wd);
  const wdN=['Mo','Di','Mi','Do','Fr','Sa','So'];
+ // Kalender: letzte 18 Wochen, ein Kästchen pro Tag
+ const CW=18,cal0=addD(W0,-7*(CW-1)),dmx=Math.max(1,...Object.values(byDay));
+ const cal=[...Array(CW)].map((_,c)=>`<div class="calc">${[...Array(7)].map((_,r)=>{const d=addD(cal0,c*7+r),v=byDay[d]||0,fut=d>today;return `<i class="${fut?'fut':v?'on':''}" style="--a:${v?Math.round(25+v/dmx*75):0}%" title="${dOf(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}: ${v?fmt(v)+' km':'frei'}"></i>`}).join('')}</div>`).join('');
+ const activeD=Object.keys(byDay).filter(d=>d>=cal0).length;
+ // Rekorde
+ const wkT={};for(const e of L){const w=wk(e.day);wkT[w]=(wkT[w]||0)+e.km}
+ const bestW=Object.entries(wkT).sort((a,b)=>b[1]-a[1])[0];
+ const bestE=SPORTS.map(s=>[s,Math.max(0,...L.filter(e=>e.sport===s).map(e=>e.km))]).filter(x=>x[1]>0);
+ const recs=`<div class="recs">${bestW?`<div><span>📅</span><b>${fmt(bestW[1])} km</b><small>Beste Woche (ab ${dOf(bestW[0]).toLocaleDateString('de-DE',{day:'numeric',month:'short'})})</small></div>`:''}<div><span>🔥</span><b>${p.best||0} ${p.best===1?'Tag':'Tage'}</b><small>Längste Serie</small></div>${bestE.map(([s,v])=>`<div><span>${SPI[s]}</span><b>${fmt(v)} km</b><small>Rekord ${SP[s]}</small></div>`).join('')}</div>`;
  const badges=BADGES.filter(b=>b.t(p));
  const al=album(k).got.length,bw2=(GS.boss.won[k]||[]).length;
  const tile=(em,v,t,i)=>`<div class="stt" style="animation-delay:${i*40}ms"><span aria-hidden="true">${em}</span><b>${v}</b><small>${t}</small></div>`;
@@ -1587,6 +1599,8 @@ function openStats(k){
  <h3>Kilometer pro Woche</h3><p class="sttip" aria-live="polite">Tipp auf einen Balken für Details.</p>
  <svg class="stc" viewBox="0 0 ${VW} ${H+20}" role="img" aria-label="Kilometer pro Woche in den letzten 12 Wochen, Tabelle folgt">${grid}${bars}</svg>
  <div class="key">${STK.map(s=>`<span><i style="background:${SPC[s]}"></i>${SP[s]} ${fmt(sp[s])} km</span>`).join('')}</div>
+ <h3>Aktivitäts-Kalender <small class="note">(${activeD} aktive Tage in ${CW} Wochen)</small></h3><div class="cal"><div class="calw"><b>Mo</b><b></b><b>Mi</b><b></b><b>Fr</b><b></b><b>So</b></div>${cal}</div>
+ <h3>Persönliche Rekorde</h3>${recs}
  <h3>Lieblings-Wochentage <small class="note">(km)</small></h3><div class="heat">${wd.map((v,i)=>`<span style="--a:${(v/wmx*85).toFixed(0)}%;--i:${i}" title="${wdN[i]}: ${fmt(v)} km"><b>${wdN[i]}</b><small>${fmt(Math.round(v))}</small></span>`).join('')}</div>
  <h3>Abzeichen</h3><div class="stb">${badges.length?badges.map(b=>`<span title="${esc(b.d)}">${medal(b.c,b.e||BADGES.indexOf(b)+1)}${esc(b.n)}</span>`).join(''):'<p class="note">Noch keine Abzeichen. Das ändert sich schnell!</p>'}</div>
  <table class="sr-only"><caption>Kilometer pro Woche</caption><tr><th>Woche ab</th>${STK.map(s=>`<th>${SP[s]}</th>`).join('')}</tr>${weeks.map(w=>`<tr><td>${w.w}</td>${STK.map(s=>`<td>${fmt(w[s])}</td>`).join('')}</tr>`).join('')}</table></div>`,'wide stpop',d=>{
