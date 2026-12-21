@@ -1,0 +1,31 @@
+name: Firestore-Regeln veröffentlichen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - .github/workflows/firestore-rules.yml
+      - .github/scripts/deploy_rules.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet google-auth requests
+      - name: Regeln hochladen und aktivieren
+        env:
+          FIREBASE_RULES_KEY: ${{ secrets.FIREBASE_RULES_KEY }}
+        run: python .github/scripts/deploy_rules.py
