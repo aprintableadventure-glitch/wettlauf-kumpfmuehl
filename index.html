@@ -113,6 +113,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 .dot{width:12px;height:12px;border-radius:50%}
 .ent .t{font-size:14px;color:var(--mute)}
 .eact{display:flex;gap:6px}.del.ed{min-width:36px}
+.invb{display:block;margin:10px auto 0}
 .remb{display:block;margin:14px auto 0;background:none;border:1px dashed var(--line);border-radius:99px;padding:8px 14px;color:var(--mute);font-weight:700;cursor:pointer}.remb:hover{color:var(--ink);border-color:var(--acc)}
 .remf{padding:22px 20px 16px;display:grid;gap:10px}.remf h2{margin:0;padding-right:34px;font-size:22px}.remf h2::after{display:none}.remf p{margin:0}.remt{display:flex;gap:8px;flex-wrap:wrap}.remt button{flex:1 1 70px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;cursor:pointer}.remt button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--bg))}
 .rc .eta{display:block;font-size:12px;color:var(--mute);margin-top:2px}
@@ -785,7 +786,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
   <h2><span class="em" aria-hidden="true">📋</span>Letzte Einträge</h2>
   <ol id="log"><li class="empty">Noch nichts eingetragen.</li></ol>
   <button class="more" id="more" hidden>Mehr anzeigen</button>
-  <p class="note">Mit 👏 gibst du anderen ein High-Five für ihre Kilometer. Den Löschen-Knopf siehst du bei deinen eigenen Einträgen.</p>
+  <p class="note">Mit 👏 gibst du anderen ein High-Five für ihre Kilometer. Bei deinen eigenen Einträgen kannst du mit ✎ bearbeiten und mit ✕ löschen.</p>
   <h3 style="margin-top:22px">Wertung</h3>
   <p class="note" id="fxTxt" style="font-size:14px"></p>
   <div class="factor" id="fxEdit" hidden>
@@ -838,7 +839,7 @@ function renderStats(P){
   +btn('statTop',statOpen==='sp',1,km[top],`${SPI[top]} km ${SPL[top]}`,'Andere Sportarten zeigen')
   +btn('statPpl',statOpen==='pp',2,np,np===1?'Person':'Leute','Alle Mitspieler zeigen')
   +(statOpen==='sp'?`<div class="stmore">${others.map(s=>`<span>${SPI[s]} <b>${fmt(km[s])}</b> km ${SPL[s]}</span>`).join('')}</div>`:'')
-  +(statOpen==='pp'?`<div class="stmore stppl">${people.length?people.map(x=>`<span${x.pk===k?' class="me"':''}>${headAv(x.pk,26)} ${esc(x.who)} <b>${fmt(x.km)}</b> km</span>`).join(''):'<span>Noch niemand dabei</span>'}</div>`:'');
+  +(statOpen==='pp'?`<div class="stmore stppl">${people.length?people.map(x=>`<span${x.pk===k?' class="me"':''}>${headAv(x.pk,26)} ${esc(x.who)} <b>${fmt(x.km)}</b> km</span>`).join(''):'<span>Noch niemand dabei</span>'}<button type="button" class="ib buy invb" data-invite>➕ Freunde einladen</button></div>`:'');
  countUp();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#statTop,#statPpl');if(!b)return;const w=b.id==='statTop'?'sp':'pp';statOpen=statOpen===w?'':w;renderStats()});
@@ -2001,7 +2002,7 @@ function vsCard(b,i){
 }
 function renderTeam(){
  const T=GS.tm,t=T?.cur,me=myKey();
- if(!t){setH('teamBox',`<div class="team tempty"><h3>🤝 Team-Woche</h3><p class="note">Sobald mindestens zwei von euch Kilometer eingetragen haben, werdet ihr jeden Montag in zwei ausgeglichene Teams gelost. Das Team mit dem besseren Schnitt bekommt ${TEAM_C} Münzen pro Kopf.</p></div>`);return}
+ if(!t){setH('teamBox',`<div class="team tempty"><h3>🤝 Team-Woche</h3><p class="note">Sobald mindestens zwei von euch Kilometer eingetragen haben, werdet ihr jeden Montag in zwei ausgeglichene Teams gelost. Das Team mit dem besseren Schnitt bekommt ${TEAM_C} Münzen pro Kopf.</p><button type="button" class="ib buy invb" data-invite>➕ Freunde einladen</button></div>`);return}
  const left=Math.max(1,Math.round((dOf(addD(t.W,7))-dOf(ymd(new Date())))/864e5)),mx=Math.max(t.a,t.b,1),mine=t.A.includes(me)?'A':t.B.includes(me)?'B':null,close=fmt(t.a)===fmt(t.b);
  const side=(S,n,v)=>`<div class="tside${mine===S?' tmine':''}${t.win===S&&!close?' tlead':''}"><div class="tname"><span>${n[0]}</span><b>${n[1]}</b>${mine===S?'<i>dein Team</i>':''}</div><div class="theads">${t[S].map(k=>`<span title="${esc(GS.ppl[k].who)}">${av(eqOf(k),40,null,true)}</span>`).join('')}</div><div class="tval"><b>${fmt(v)}</b> Pkt. im Schnitt</div><div class="tbar"><i style="width:${Math.round(v/mx*100)}%"></i></div><small>${t[S].map(k=>esc(GS.ppl[k].who)).join(', ')}</small></div>`;
  const L=T.last,lt=L&&L.win?`<p class="tlast">Letzte Woche: <b>${L['n'+L.win.toLowerCase()].join(' ')}</b> haben gewonnen${L[L.win].includes(me)?`, du warst dabei! +${TEAM_C} Münzen`:''}.</p>`:'';
@@ -2075,6 +2076,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-remt]');if
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wettlauf Kumpfmuehl//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:wettlauf-'+Date.now().toString(36)+'@kumpfmuehl','DTSTAMP:'+d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Berlin:'+ds+'T'+t+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:🏃 Kilometer eintragen'+(nm?' ('+nm.replace(/[,;\\]/g,' ')+')':''),'DESCRIPTION:Schon bewegt heute? Kurz eintragen und die Serie halten.\\n'+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kilometer eintragen','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='wettlauf-erinnerung.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
  e.target.closest('dialog')?.close();toast('⏰ Jetzt im Kalender bestätigen')});
+// ===== Freunde einladen: Link teilen oder kopieren =====
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-invite]'))return;const url=location.href.replace(/!admin$/,''),txt='Lauf mit mir nach Rom! 🏃🚴🏊 Kilometer sammeln, Avatar einkleiden, Boss besiegen. Einfach den Link öffnen und deinen Namen eintragen:';
+ if(navigator.share){try{await navigator.share({title:'Wettlauf Kumpfmühl',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(txt+' '+url);toast('🔗 Einladungs-Link kopiert')}catch(x){prompt('Diesen Link verschicken:',url)}});
 // ===== Team-Woche: jede Woche automatisch zwei ausgeglichene Teams =====
 const TEAM_SINCE='2026-12-21',TEAM_C=20;
 const TEAMN=[['🦔','Igel'],['🐇','Hasen'],['🥨','Brezn'],['🌭','Weißwürste'],['🦉','Nachteulen'],['🐓','Frühaufsteher'],['🐢','Schildkröten'],['🐆','Geparden'],['⛵','Galeeren'],['🚲','Drahtesel'],['🍕','Pizzen'],['🍝','Spaghetti'],['🦁','Löwen'],['🐺','Wölfe'],['☕','Espressi'],['🍦','Gelati']];
