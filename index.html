@@ -587,6 +587,20 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
 .st-expired,.st-declined,.st-withdrawn{opacity:.6}
 .vact{display:flex;gap:8px;margin-top:10px}.vact .ib{margin:0;flex:1}
 .dh{margin:16px 0 8px;font-size:18px;color:var(--mute)}
+.team{margin:0 0 22px;padding:16px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--c-sky,#38bdf8) 16%,var(--card)),color-mix(in srgb,var(--c-or,#fb923c) 14%,var(--card)))}
+.team h3{margin:0 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.team h3 small{font-size:13px;color:var(--mute);font-weight:600}
+.team .note{margin:0 0 12px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.tvs{align-self:center;font-weight:900;font-size:18px;color:var(--mute);animation:tvs 2.4s ease-in-out infinite}@keyframes tvs{50%{transform:scale(1.18) rotate(-6deg)}}
+.tside{background:var(--card);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent;min-width:0}
+.tside.tmine{border-color:color-mix(in srgb,var(--c-go,#22c55e) 60%,transparent)}
+.tside.tlead .tname b::after{content:' 👑'}
+.tname{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tname span{font-size:24px}.tname b{font-size:15px;hyphens:auto;overflow-wrap:anywhere;min-width:0}.tname i{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--c-go,#22c55e) 22%,transparent)}
+.theads{display:flex}.theads span{margin-right:-8px;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px var(--card)}.theads svg{display:block;width:40px;height:40px}
+.tval{font-size:13px;color:var(--mute)}.tval b{font-size:20px;color:var(--ink,inherit)}
+.tbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--mute) 18%,transparent);overflow:hidden}.tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go,#22c55e),var(--c-or,#fb923c));transition:width .8s}
+.tside small{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.tst{margin:10px 0 0;font-weight:700;text-align:center}.tlast{margin:6px 0 0;font-size:13px;color:var(--mute);text-align:center}
 
 .hwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:center;position:relative;z-index:1}
 @media(max-width:760px){.hwrap{grid-template-columns:minmax(0,1fr)}.hero{order:-1}}
@@ -698,7 +712,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
   <h2><span class="em" aria-hidden="true">🎡</span>Glücksrad und Duelle</h2>
   <div class="play">
    <div class="pwheel"><h3>Glücksrad</h3><p class="note">Einmal am Tag drehen, wenn du mindestens 5 km geschafft hast.</p><div id="wheelBox"></div><div id="spinSt" role="status"></div></div>
-   <div class="pduel"><h3>Duelle</h3><div id="duelForm"></div><div id="duelList"></div></div>
+   <div class="pduel"><div id="teamBox"></div><h3>Duelle</h3><div id="duelForm"></div><div id="duelList"></div></div>
   </div>
  </section>
 
@@ -1065,7 +1079,7 @@ const titleOf=k=>IT[eqOf(k)?.title]?.n||'Neuling';
 function wallet(k){
  const p=ctx?.ppl[k],prof=profiles[k];
  const bossWon=GS.boss?.won[k]||[];
- const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc;
+ const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc+(GS.tm?.c?.[k]||0);
  const S=GS.sp?.[k],Bt=GS.bt?.[k]||{net:0,res:0},spinC=S?.coins||0,spinI=S?.items||new Set();
  const bought=(prof?.owned||[]).filter(i=>IT[i]&&!spinI.has(i)),owned=new Set([...bought,...spinI]);
  const spent=bought.reduce((s,i)=>s+IT[i].p,0);
@@ -1075,7 +1089,7 @@ function renderShop(){
  const k=key($('who').value||''),cat=val('cat');
  if(!k){$('meBox').innerHTML=`${av(null,200)}<p>Trag oben bei „Dein Name“ ein, wer du bist. Dann siehst du hier deine Münzen und kannst einkaufen.</p>`;$('items').innerHTML='';return}
  const w=wallet(k),nm=esc(ctx?.ppl[k]?.who||$('who').value.trim());
- $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''}${w.spinC?` · Glücksrad +${fmt(w.spinC)}`:''}${w.betNet?` · Duelle ${w.betNet>0?'+':''}${fmt(w.betNet)}`:''} · ${fmt(w.spent)} ausgegeben${w.reserved?` · ${fmt(w.reserved)} als Einsatz reserviert`:''}</p>`+xpBox(k);
+ $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''}${w.spinC?` · Glücksrad +${fmt(w.spinC)}`:''}${w.qc?` · Aufgaben und Quiz +${fmt(w.qc)}`:''}${GS.tm?.c?.[k]?` · Team-Woche +${fmt(GS.tm.c[k])}`:''}${w.betNet?` · Duelle ${w.betNet>0?'+':''}${fmt(w.betNet)}`:''} · ${fmt(w.spent)} ausgegeben${w.reserved?` · ${fmt(w.reserved)} als Einsatz reserviert`:''}</p>`+xpBox(k);
  document.querySelectorAll('#cats label').forEach(l=>{const c=l.htmlFor.slice(2);l.classList.toggle('hasnew',ITEMS.some(i=>i.cat===c&&isNew(i)&&!w.owned.has(i.id)))});
  $('items').innerHTML=ITEMS.filter(i=>i.cat===cat).map(i=>{
   const ok=reqOk(i.req,w),has=i.p===0?ok:w.owned.has(i.id),on=w.eq[cat]===i.id;
@@ -1971,7 +1985,16 @@ function vsCard(b,i){
  ${b.st==='running'||b.st==='done'?`<div class="rope" style="--f:${(f*100).toFixed(1)}%"><span class="rl"></span><span class="knot"></span></div>`:''}
  <div class="vfoot"><span>${METRIC[b.metric]} · Woche ab ${dOf(b.week).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span><span class="vlbl">${b.st==='done'&&b.win?'🏆 ':''}${lbl}</span></div>${act}</li>`;
 }
-function renderDuels(){
+function renderTeam(){
+ const T=GS.tm,t=T?.cur,me=myKey();
+ if(!t){setH('teamBox',`<div class="team tempty"><h3>🤝 Team-Woche</h3><p class="note">Sobald mindestens zwei von euch Kilometer eingetragen haben, werdet ihr jeden Montag in zwei ausgeglichene Teams gelost. Das Team mit dem besseren Schnitt bekommt ${TEAM_C} Münzen pro Kopf.</p></div>`);return}
+ const left=Math.max(1,Math.round((dOf(addD(t.W,7))-dOf(ymd(new Date())))/864e5)),mx=Math.max(t.a,t.b,1),mine=t.A.includes(me)?'A':t.B.includes(me)?'B':null,close=fmt(t.a)===fmt(t.b);
+ const side=(S,n,v)=>`<div class="tside${mine===S?' tmine':''}${t.win===S&&!close?' tlead':''}"><div class="tname"><span>${n[0]}</span><b>${n[1]}</b>${mine===S?'<i>dein Team</i>':''}</div><div class="theads">${t[S].map(k=>`<span title="${esc(GS.ppl[k].who)}">${av(eqOf(k),40,null,true)}</span>`).join('')}</div><div class="tval"><b>${fmt(v)}</b> Pkt. im Schnitt</div><div class="tbar"><i style="width:${Math.round(v/mx*100)}%"></i></div><small>${t[S].map(k=>esc(GS.ppl[k].who)).join(', ')}</small></div>`;
+ const L=T.last,lt=L&&L.win?`<p class="tlast">Letzte Woche: <b>${L['n'+L.win.toLowerCase()].join(' ')}</b> haben gewonnen${L[L.win].includes(me)?`, du warst dabei! +${TEAM_C} Münzen`:''}.</p>`:'';
+ const st=close&&(t.a||t.b)?'Kopf an Kopf! Jeder Kilometer zählt.':t.win?`${(t.win==='A'?t.na:t.nb)[1]} liegen vorne${mine?mine===t.win?'. Weiter so!':'. Holt sie ein!':''}`:'Noch Gleichstand. Wer legt vor?';
+ setH('teamBox',`<div class="team"><h3>🤝 Team-Woche <small>noch ${left} ${left===1?'Tag':'Tage'}</small></h3><p class="note">Jeden Montag neu gelost, möglichst ausgeglichen. Es zählt der Punkte-Schnitt pro Kopf, das Gewinner-Team bekommt je ${TEAM_C} Münzen.</p><div class="tgrid">${side('A',t.na,t.a)}<div class="tvs">VS</div>${side('B',t.nb,t.b)}</div><p class="tst">${st}</p>${lt}</div>`);
+}
+function renderDuels(){renderTeam();
  const k=myKey(),p=GS.ppl[k],thisW=wk(ymd(new Date()));
  let form='';
  if(betErr)form=`<p class="pmsg">🔒 ${permMsg(betErr)}</p>`;
@@ -2031,14 +2054,34 @@ function pop(html,cls,onShow){popQ.push([html,cls,onShow]);nextPop()}
 function nextPop(){if(popOpen||!popQ.length||document.querySelector('dialog[open]'))return;const [h,c,s]=popQ.shift();popOpen=true;modal(h,'pop '+(c||''),s,()=>{popOpen=false;setTimeout(nextPop,350)})}
 function xpBox(k){const l=GS.lv[k];if(!l)return '';const t=tierN(l.L),nx=TIERS[t+1];
  return `<div class="xp"><div class="xph"><span class="hav t${t} big">${av(eqOf(k),44,null,true)}<i class="lvb">${l.L}</i></span><div><b>Level ${l.L}</b><small>${fmt(l.cur)} / ${fmt(l.need)} XP bis Level ${l.L+1}</small></div></div><div class="xpbar"><i style="width:${(l.f*100).toFixed(1)}%"></i></div>${nx?`<small>Ab Level ${nx[0]}: ${nx[1]} für deinen Avatar</small>`:'<small>Höchster Rahmen erreicht ✨</small>'}</div>`}
+// ===== Team-Woche: jede Woche automatisch zwei ausgeglichene Teams =====
+const TEAM_SINCE='2026-12-21',TEAM_C=20;
+const TEAMN=[['🦔','Igel'],['🐇','Hasen'],['🥨','Brezn'],['🌭','Weißwürste'],['🦉','Nachteulen'],['🐓','Frühaufsteher'],['🐢','Schildkröten'],['🐆','Geparden'],['⛵','Galeeren'],['🚲','Drahtesel'],['🍕','Pizzen'],['🍝','Spaghetti'],['🦁','Löwen'],['🐺','Wölfe'],['☕','Espressi'],['🍦','Gelati']];
+function teamWeek(W,ppl){
+ const first=k=>ppl[k].list.reduce((m,e)=>e.day<m?e.day:m,'9999');
+ let mem=Object.keys(ppl).filter(k=>first(k)<W);if(mem.length<2)mem=Object.keys(ppl).filter(k=>first(k)<addD(W,7));
+ if(mem.length<2)return null;
+ const form=k=>[1,2,3,4].reduce((s,i)=>s+weekVal(k,addD(W,-7*i),'pts',ppl),0);
+ mem.sort((x,y)=>form(y)-form(x)||x.localeCompare(y));
+ const A=[],B=[];mem.forEach((k,i)=>((i%4===0||i%4===3)?A:B).push(k));
+ const n=Math.round((dOf(W)-dOf('2026-01-05'))/6048e5),pr=(((n%8)+8)%8)*2,avg=t=>t.reduce((s,k)=>s+weekVal(k,W,'pts',ppl),0)/t.length;
+ const a=avg(A),b=avg(B);
+ return {W,A,B,a,b,na:TEAMN[pr],nb:TEAMN[pr+1],win:a>b+1e-9?'A':b>a+1e-9?'B':null};
+}
+function teamState(ppl){
+ const thisW=wk(ymd(new Date())),c={},w={};let last=null;
+ for(let W=TEAM_SINCE;W<thisW;W=addD(W,7)){const t=teamWeek(W,ppl);if(!t||!t.win)continue;last=t;for(const k of t[t.win]){c[k]=(c[k]||0)+TEAM_C;w[k]=(w[k]||0)+1}}
+ const lw=teamWeek(addD(thisW,-7),ppl);
+ return {c,w,cur:teamWeek(thisW,ppl),last:thisW>TEAM_SINCE?lw:null};
+}
 function computeGame(ppl){
- const lv={},boss=bossState(ppl),pl=playState(ppl);
+ const lv={},boss=bossState(ppl),pl=playState(ppl),tm=teamState(ppl);
  for(const k in ppl){const p=ppl[k],P0=p.list.reduce((s,e)=>s+pts(e),0);
   p.qs=questState(p);
   p.badgeN=BADGES.filter(b=>b.t(p)).length;
-  p.xp=P0+30*p.wins+15*p.ups+5*p.best+20*p.badgeN+50*(boss.won[k]||[]).length+5*p.qs.done;
+  p.xp=P0+30*p.wins+15*p.ups+5*p.best+20*p.badgeN+50*(boss.won[k]||[]).length+5*p.qs.done+10*(tm.w[k]||0);
   lv[k]=lvOf(p.xp)}
- GS={ppl,lv,boss,...pl,qs:Object.fromEntries(Object.entries(ppl).map(([k,p])=>[k,p.qs]))};
+ GS={ppl,lv,boss,tm,...pl,qs:Object.fromEntries(Object.entries(ppl).map(([k,p])=>[k,p.qs]))};
 }
 // ===== Willkommen (erster Besuch) und App-Installation =====
 let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
@@ -2056,7 +2099,7 @@ function welcome(force){
 document.addEventListener('submit',e=>{if(e.target.id!=='welF')return;e.preventDefault();const n=$('welName').value.trim();if(!n)return;$('who').value=n;try{localStorage.setItem('wk-name',n)}catch(x){}$('who').dispatchEvent(new Event('input',{bubbles:true}));e.target.closest('dialog').close();sfx('tada');confetti($('hero'),50);toast(`Hallo ${n}! 👋`)});
 document.addEventListener('click',async e=>{if(e.target.id!=='instBtn'||!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(x){}instEvt=null;e.target.closest('.winst')?.remove()});
 // Neuigkeiten für bekannte Mitspieler (einmal pro Gerät und Version)
-const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustiere wachsen','Dein Haustier wird mit deinen Kilometern größer, in 5 Stufen. Und es freut sich, wenn du aktiv bist.'],['❓','Album-Quiz','Zu jeder Albumkarte gibt es eine Frage. Richtig geraten bringt 15 Münzen.'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
+const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustiere wachsen','Dein Haustier wird mit deinen Kilometern größer, in 5 Stufen. Und es freut sich, wenn du aktiv bist.'],['❓','Album-Quiz','Zu jeder Albumkarte gibt es eine Frage. Richtig geraten bringt 15 Münzen.'],['🤝','Team-Woche','Jeden Montag werdet ihr in zwei Teams gelost. Das bessere Team bekommt Münzen.'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
 function news(){if(!loaded||!myKey()||LS.get('wk-news')===NEWS_V)return;const first=!LS.get('wk-welcome')&&!LS.get('wk-news');LS.set('wk-news',NEWS_V);if(first&&!GS.ppl?.[myKey()])return;
  pop(`<div class="news"><h2>Neu in der App ✨</h2><p class="note">Über Nacht ist einiges dazugekommen:</p><ul>${NEWS.map(([e,t,d],i)=>`<li style="--i:${i}"><span>${e}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ul><button class="go" data-close data-go2="sec-quest">Zu den Aufgaben</button></div>`,'news')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(!b)return;setTimeout(()=>$(b.dataset.go2)?.scrollIntoView({behavior:calm.matches?'auto':'smooth'}),300)});
