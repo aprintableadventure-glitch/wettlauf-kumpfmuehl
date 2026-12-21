@@ -537,6 +537,13 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .kudo{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px;font-size:15px;cursor:pointer;color:var(--ink);transition:transform .15s,background .2s;white-space:nowrap}
 .kudo b{font-size:13px}.kudo.on{background:color-mix(in srgb,#f59e0b 22%,var(--card));border-color:#f59e0b}.kudo:disabled{opacity:.45;cursor:default}.kudo:not(:disabled):active{transform:scale(.88)}
 .kudo.boom{animation:kboom .5s}@keyframes kboom{40%{transform:scale(1.35) rotate(-8deg)}}
+.welpop .wel{padding:4px 4px 8px}
+.welhead{text-align:center}.welppl{display:flex;justify-content:center;margin:4px 0 8px}.welppl span{margin:0 -8px;border-radius:50%;box-shadow:0 0 0 3px var(--card);line-height:0;animation:vin .5s backwards;animation-delay:calc(var(--i)*90ms)}
+.welhead h2{margin:6px 0;display:block}.welhead h2::after{display:none}.welpop .welppl{margin-top:18px}.welhead p{margin:0 auto;max-width:520px;color:var(--mute)}
+.welst{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}.welst li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c-bl) 8%,var(--card))}
+.welst span{font-size:26px}.welst b{display:block}.welst small{color:var(--mute)}
+.welf label{font-weight:700;display:block;margin-bottom:6px}.welf div{display:flex;gap:8px}.welf input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.welf .go{width:auto;padding:0 18px}
+.winst{margin-top:14px;padding:12px;border-radius:14px;border:1px dashed var(--line);font-size:14px}.winst p{margin:6px 0 0}.winst .ib{margin-top:8px}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -1241,7 +1248,7 @@ function render(){
   <span class="ekr"><button type="button" class="kudo${mine?' on':''}" data-kudo="${esc(e.id)}"${own||!mk||!GS.ppl?.[mk]||kudosErr?' disabled':''} aria-pressed="${mine}" title="${own?'Dein eigener Eintrag':'High-Five geben'}">👏${K.length?` <b>${K.length}</b>`:''}</button><span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span></span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();checkReview();renderAlbum();checkLevelUp();checkBadges();checkKudos();
+ ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();if(loaded)welcome();checkReview();renderAlbum();checkLevelUp();checkBadges();checkKudos();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)}, 1 km Rudern als ${fmt(FX.row)}, 1 km Fahrrad als ${fmt(FX.bike)} und 1 km Schwimmen als ${fmt(FX.swim)} Punkte. Die Faktoren gleichen grob aus, wie anstrengend ein Kilometer ist: Auf dem Rudergerät kommt man etwa doppelt so weit wie zu Fuß, mit dem Rad gut dreimal so weit, und 1 km Schwimmen ist ungefähr so anstrengend wie 4 km Laufen. Die Ranglisten für die einzelnen Sportarten zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -1536,7 +1543,7 @@ function openReview(auto){
   if(!calm.matches)d.querySelectorAll('[data-cu]').forEach(b=>{const to=+b.dataset.cu,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})});
 }
 function checkReview(){
- if(!loaded)return;const thisW=wk(ymd(new Date())),W=addD(thisW,-7);
+ if(!loaded||!myKey())return;const thisW=wk(ymd(new Date())),W=addD(thisW,-7);
  if(LS.get('wk-review')===W)return;LS.set('wk-review',W);
  if(entries.some(e=>e.day>=W&&e.day<thisW)){popOpen=true;openReview(true);document.querySelector('dialog.rvpop')?.addEventListener('close',()=>{popOpen=false;setTimeout(nextPop,350)})}
 }
@@ -1938,6 +1945,21 @@ function computeGame(ppl){
   lv[k]=lvOf(p.xp)}
  GS={ppl,lv,boss,...pl,qs:Object.fromEntries(Object.entries(ppl).map(([k,p])=>[k,p.qs]))};
 }
+// ===== Willkommen (erster Besuch) und App-Installation =====
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function installHtml(){if(standalone())return '';
+ return `<div class="winst"><b>📲 Als App auf den Startbildschirm</b>${instEvt?'<button type="button" class="ib buy" id="instBtn">Jetzt installieren</button>':isIOS?'<p>In Safari unten auf <b>Teilen</b> <span class="ios">⬆️</span> tippen, dann <b>„Zum Home-Bildschirm“</b>. Dann startet die App wie eine echte App, ohne Adressleiste.</p>':'<p>Im Browser-Menü <b>⋮</b> auf <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> tippen.</p>'}</div>`}
+function welcome(force){
+ if(!force&&(LS.get('wk-welcome')||LS.get('wk-name')))return;LS.set('wk-welcome','1');
+ const ppl=Object.values(GS.ppl||{}).slice(0,6);
+ pop(`<div class="wel"><div class="welhead">${ppl.length?`<div class="welppl">${ppl.map((p,i)=>`<span style="--i:${i}">${av(eqOf(key(p.who)),70,null,true)}</span>`).join('')}</div>`:''}<h2>Willkommen beim Wettlauf! 🏃</h2><p>${ppl.length?`${ppl.length>1?ppl.slice(0,-1).map(p=>esc(p.who)).join(', ')+' und '+esc(ppl[ppl.length-1].who):esc(ppl[0].who)} ${ppl.length>1?'sind':'ist'} schon unterwegs nach Rom.`:'Hier trainiert ihr gemeinsam und doch jeder für sich.'} Trag deine Kilometer ein, sammle Münzen und style deine Figur.</p></div>
+ <ol class="welst"><li><span>✏️</span><div><b>Kilometer eintragen</b><small>Walking Pad, Joggen, Rudern, Rad oder Schwimmen.</small></div></li><li><span>🎯</span><div><b>Aufgaben und Boss</b><small>Jeden Tag neue Aufgaben, jeden Monat ein Boss, den ihr zusammen besiegt.</small></div></li><li><span>🛍️</span><div><b>Münzen ausgeben</b><small>Kleidung, Haustiere und Deko für deinen Raum.</small></div></li></ol>
+ <form class="welf" id="welF"><label for="welName">Wie heißt du?</label><div><input id="welName" maxlength="30" placeholder="Dein Name" autocomplete="nickname"><button class="go" type="submit">Los geht's!</button></div></form>${installHtml()}</div>`,'wide welpop');
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='welF')return;e.preventDefault();const n=$('welName').value.trim();if(!n)return;$('who').value=n;try{localStorage.setItem('wk-name',n)}catch(x){}$('who').dispatchEvent(new Event('input',{bubbles:true}));e.target.closest('dialog').close();sfx('tada');confetti($('hero'),50);toast(`Hallo ${n}! 👋`)});
+document.addEventListener('click',async e=>{if(e.target.id!=='instBtn'||!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(x){}instEvt=null;e.target.closest('.winst')?.remove()});
 // neue Abzeichen feiern (einmal pro Gerät)
 function checkBadges(){
  const k=myKey(),p=GS.ppl?.[k];if(!loaded||!p)return;
