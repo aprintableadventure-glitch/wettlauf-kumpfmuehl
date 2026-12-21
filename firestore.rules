@@ -24,7 +24,7 @@ service cloud.firestore {
         allow read: if codeOk(code);
         allow create, update: if codeOk(code) && small()
           && nameOk(d().who)
-          && d().sport in ['run', 'jog', 'row']
+          && d().sport in ['run', 'jog', 'row', 'bike', 'swim']
           && d().km is number && d().km > 0 && d().km <= 500
           && dayOk(d().day)
           && optStr('note', 80) && optStr('by', 40) && optNum('at');
@@ -75,7 +75,7 @@ service cloud.firestore {
         allow create: if codeOk(code) && small() && betId.size() <= 40
           && nameOk(d().from) && nameOk(d().to) && d().from != d().to
           && d().stake is int && d().stake >= 10 && d().stake <= 200
-          && d().metric in ['pts', 'run', 'jog', 'row']
+          && d().metric in ['pts', 'run', 'jog', 'row', 'bike', 'swim']
           && dayOk(d().week)
           && d().status == 'open'
           && optStr('by', 40) && optNum('at');
