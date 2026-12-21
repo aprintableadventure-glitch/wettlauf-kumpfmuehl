@@ -378,6 +378,33 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
 .cards.pop{grid-template-columns:repeat(auto-fit,minmax(120px,150px));justify-content:center;margin-bottom:16px}
 .cards.pop .card{animation:dealin .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*180ms + .2s)}
 @keyframes dealin{from{opacity:0;transform:translateY(-60px) rotate(-20deg) scale(.5)}}
+
+/* ===== Rückblick ===== */
+.pill{margin-left:auto;border:0;border-radius:99px;padding:8px 14px;font:700 15px/1 Barlow,sans-serif;color:#fff;background:linear-gradient(100deg,var(--c-vi),var(--c-pk));box-shadow:0 4px 12px color-mix(in srgb,var(--c-vi) 35%,transparent);cursor:pointer;transition:transform .15s;white-space:nowrap}
+.pill:hover{transform:translateY(-2px) rotate(-1deg)}.pill:active{transform:scale(.95)}
+.rvh{padding:28px 22px 46px;color:#fff;background:linear-gradient(120deg,#0b5d7a,#18a0c8 30%,#8b5cf6 62%,#e0457b 85%,#ff5a36);background-size:200% 200%;animation:sky 10s ease-in-out infinite alternate;position:relative;border-radius:0 0 50% 50%/0 0 28px 28px}
+.rvh h2{font-size:clamp(32px,6vw,44px);margin:4px 0}.rvh p{margin:0;opacity:.9}
+.rvk{display:inline-block;background:rgb(255 255 255/.2);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.rvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0 16px;margin-top:-26px;position:relative}
+.rvc{border-radius:18px;padding:14px;background:color-mix(in srgb,var(--rc,var(--c-bl)) 13%,var(--card));box-shadow:0 4px 14px rgb(0 0 0/.08),inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--c-bl)) 30%,transparent);position:relative;overflow:hidden;animation:dealin .7s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*120ms + .15s)}
+.rvc h3{font-size:20px;margin-bottom:6px;padding-right:34px}.rvc p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}.rvc p b{color:var(--ink)}
+.rve{position:absolute;right:10px;top:8px;font-size:28px;opacity:.9}
+.rvc.win{grid-column:1/-1;--rc:var(--c-go)}.rvc.grp{--rc:var(--c-bl)}.rvc.up{--rc:var(--c-gr)}.rvc.fire{--rc:var(--c-or)}.rvc.fun{--rc:var(--c-vi);grid-column:1/-1}.rvc.day{--rc:var(--c-pk)}.rvc.boss{--rc:#8b5cf6}.rvc.alb{--rc:var(--c-gr)}.rvc.duel{--rc:var(--c-or)}
+.rvbig{font:800 40px/1 "Barlow Condensed",sans-serif}.rvbig b{color:var(--rc)}
+.rvwho{display:flex;align-items:center;gap:6px;font:800 24px/1.1 "Barlow Condensed",sans-serif}
+.rvl li{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:14.5px}.rvl .hav{margin-right:2px}.rvl .lvb{display:none}.rvl small{color:var(--mute)}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding-top:4px}
+.pd{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(30%,150px)}
+.pd b{font:800 20px/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}.pd small{color:var(--mute);font-size:13px}
+.pd>i{display:grid;place-items:center;width:100%;margin-top:6px;border-radius:12px 12px 4px 4px;font:800 28px "Barlow Condensed",sans-serif;font-style:normal;color:#fff;transform-origin:bottom;animation:podup .9s cubic-bezier(.2,1.3,.4,1) both .5s}
+.pd.p1>i{height:70px;background:linear-gradient(#f7cf55,#d99a06)}.pd.p2>i{height:48px;background:linear-gradient(#cfd8e3,#94a3b8)}.pd.p3>i{height:34px;background:linear-gradient(#e7a274,#b8642f)}
+.pd.p1 .av{border-radius:14px;animation:bob 2.6s ease-in-out infinite}
+@keyframes podup{from{transform:scaleY(0)}}
+.wkbars{display:flex;gap:5px;height:70px;align-items:flex-end;margin-top:10px}
+.wkbars span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.wkbars i{width:100%;height:var(--h);min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--c-pk),var(--c-vi));transform-origin:bottom;animation:podup .8s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--j)*70ms + .6s)}
+.wkbars small{font-size:11px;color:var(--mute)}
+.rvf{padding:16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.deco,.boom{display:none}}
 </style>
 </head>
@@ -457,7 +484,7 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
  </section>
 
  <section class="full s-week">
-  <h2><span class="em" aria-hidden="true">👑</span>Wochen-Challenge</h2>
+  <h2><span class="em" aria-hidden="true">👑</span>Wochen-Challenge<button type="button" class="pill" id="revBtn">🎬 Rückblick</button></h2>
   <div class="week" id="week"><p class="empty">Lade …</p></div>
  </section>
 
@@ -897,7 +924,7 @@ function render(){
   <span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderShop();renderBoss();renderAlbum();checkLevelUp();
+ ctx={ppl};renderShop();renderBoss();checkReview();renderAlbum();checkLevelUp();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)} und 1 km Rudergerät als ${fmt(FX.row)} Punkte, weil man auf dem Rudergerät in der gleichen Zeit etwa doppelt so weit kommt. Die Ranglisten für die einzelnen Geräte zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -919,6 +946,7 @@ $('items').addEventListener('click',e=>{
  }
 });
 $('more').onclick=()=>{shown+=30;render()};
+$('revBtn').onclick=()=>openReview(false);
 $('log').addEventListener('click',async e=>{
  const b=e.target.closest('.del');if(!b||!db)return;
  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sicher?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='✕'}},3000);return}
@@ -1103,6 +1131,60 @@ function renderAlbum(){
  if(fresh.length)pop(`<div class="newcards"><h2>${seen?'Neu freigeschaltet!':'Dein Sammelalbum ist da!'}</h2><p>${seen?`${fresh.length===1?'Eine neue Karte':fresh.length+' neue Karten'} für dein Album.`:`Für jeden Ort auf deiner Strecke nach Rom gibt es eine Karte. ${fresh.length===1?'Die erste hast du schon':`${fresh.length} hast du schon`}:`}</p><div class="cards pop">${fresh.slice(-6).map((c,i)=>cardHtml(c,true,0,i)).join('')}</div>${fresh.length>6?`<p class="note">… und ${fresh.length-6} weitere im Album.</p>`:''}<button class="go" data-close>Ins Album kleben</button></div>`,'cardpop',d=>{confetti(d.querySelector('h2'),60);d.querySelectorAll('.card').forEach((x,i)=>setTimeout(()=>x.classList.add('flip'),1400+i*350))});
 }
 document.addEventListener('click',e=>{const c=e.target.closest('button.card');if(c)c.classList.toggle('flip')});
+// ===== Wochen-Rückblick =====
+const isoW=s=>{const d=dOf(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const y=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-y)/864e5-3+((y.getDay()+6)%7))/7)};
+const f1n=n=>fmt(Math.round(n*10)/10);
+const REFS=[[260,n=>n<1.15?'einmal um den Bodensee':`${f1n(n)}-mal um den Bodensee`],[125,n=>n<1.15?'von Kumpfmühl bis München':`${f1n(n)}-mal von Kumpfmühl bis München`],[60,n=>n<1.15?'einmal um den Chiemsee':`${f1n(n)}-mal um den Chiemsee`],[42.195,n=>n<1.15?'ein Marathon':`${f1n(n)} Marathons`],[21.0975,n=>n<1.15?'ein Halbmarathon':`${f1n(n)} Halbmarathons`],[0.001,n=>`${Math.round(n/0.4)} Stadionrunden`]];
+const compare=km=>{const [r,f]=REFS.find(([r])=>km>=r)||REFS.at(-1);return f(km/r)};
+const routeAt=km=>{const v=km%GOAL,lap=Math.floor(km/GOAL);let i=0;while(i<ROUTE.length-1&&ROUTE[i+1][1]<=v)i++;const a=ROUTE[i],b=ROUTE[i+1];
+ return (lap?`${lap}× bis Rom und dann noch `:'')+(!b?'bis nach Rom':v-a[1]<3?`von Kumpfmühl bis ${a[0]}`:`von Kumpfmühl bis kurz hinter ${a[0]}`)};
+function reviewData(){
+ const thisW=wk(ymd(new Date())),W=addD(thisW,-7),PW=addD(W,-7);
+ const inW=entries.filter(e=>e.day>=W&&e.day<thisW);if(!inW.length)return null;
+ const by={},day={};
+ for(const e of inW){const k=key(e.who),p=by[k]||(by[k]={k,pts:0,km:0,days:new Set(),n:0});p.pts+=pts(e);p.km+=e.km;p.days.add(e.day);p.n++;day[e.day]=(day[e.day]||0)+e.km}
+ const prev={};for(const e of entries)if(e.day>=PW&&e.day<W){const k=key(e.who);prev[k]=(prev[k]||0)+pts(e)}
+ const rank=Object.values(by).sort((a,b)=>b.pts-a.pts);
+ let up=null;for(const p of rank){const d=p.pts-(prev[p.k]||0);if(d>0&&(!up||d>up[1]))up=[p.k,d]}
+ const runOf=ds=>{let b=0,r=0;for(let i=0;i<7;i++){r=ds.has(addD(W,i))?r+1:0;b=Math.max(b,r)}return b};
+ const st=rank.map(p=>[p.k,runOf(p.days)]).sort((a,b)=>b[1]-a[1])[0];
+ const bestDay=Object.entries(day).sort((a,b)=>b[1]-a[1])[0];
+ const tot=inW.reduce((s,e)=>s+e.km,0),totP=inW.reduce((s,e)=>s+pts(e),0);
+ // neue Karten in dieser Woche
+ const cards=[];for(const p of rank){const before=entries.filter(e=>key(e.who)===p.k&&e.day<W).reduce((s,e)=>s+pts(e),0),after=before+p.pts;
+  for(const c of CARDS)if(c[1]<=after&&(c[1]>before||(before===0&&c[1]===0)))cards.push([p.k,c])}
+ const duels=(GS.bets||[]).filter(b=>b.week===W&&b.st==='done');
+ const bm={};for(const e of inW){const m=e.day.slice(0,7);if(m>=BOSS_START)bm[m]=(bm[m]||0)+pts(e)}
+ return {W,thisW,rank,up,st,bestDay,tot,totP,cards,duels,ppl:GS.ppl,boss:Object.entries(bm)};
+}
+function openReview(auto){
+ const R=reviewData();
+ if(!R){if(!auto)modal(`<div class="rv"><div class="rvh"><h2>Wochen-Rückblick</h2><p>Letzte Woche hat niemand eingetragen. Diese Woche wird besser!</p></div></div>`,'wide');return}
+ const nm=k=>esc(R.ppl[k]?.who||k),[a,b,c]=R.rank,pod=[b,a,c].filter(Boolean);
+ const days=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ const dayName=s=>['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][dOf(s).getDay()];
+ const card=(cls,em,h,body,i)=>`<div class="rvc ${cls}" style="--i:${i}"><span class="rve" aria-hidden="true">${em}</span><h3>${h}</h3>${body}</div>`;
+ let i=0;
+ const html=`<div class="rv"><div class="rvh"><div class="rvk">KW ${isoW(R.W)} · ${dOf(R.W).toLocaleDateString('de-DE',{day:'numeric',month:'short'})} – ${dOf(addD(R.W,6)).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</div><h2>Euer Wochen-Rückblick</h2><p>Was für eine Woche! Hier ist alles, was passiert ist.</p></div>
+ <div class="rvg">
+ ${card('win','🏆','Sieger der Woche',`<div class="pod">${pod.map(p=>`<div class="pd p${p===a?1:p===b?2:3}"><span class="pdav">${p===a?av(eqOf(p.k),110):headAv(p.k,46)}</span><b>${nm(p.k)}</b><small>${fmt(p.pts)} Pkt</small><i>${p===a?1:p===b?2:3}</i></div>`).join('')}</div>`,i++)}
+ ${card('grp','🌍','Gemeinsam unterwegs',`<div class="rvbig"><b data-cu="${R.tot}">${fmt(R.tot)}</b> km</div><p>So weit wie ${routeAt(R.tot)}. Das sind ${fmt(R.totP)} Punkte für die Gruppe.</p>`,i++)}
+ ${R.up?card('up','🚀','Größte Steigerung',`<div class="rvwho">${headAv(R.up[0],40)}<b>${nm(R.up[0])}</b></div><p>+${fmt(R.up[1])} Punkte mehr als in der Woche davor.</p>`,i++):''}
+ ${R.st&&R.st[1]>1?card('fire','🔥','Längste Serie',`<div class="rvwho">${headAv(R.st[0],40)}<b>${nm(R.st[0])}</b></div><p>${R.st[1]} Tage am Stück eingetragen${R.st[1]===7?' – die ganze Woche!':'.'}</p>`,i++):''}
+ ${card('fun','🤓','Zum Angeben',`<ul class="rvl">${R.rank.slice(0,5).map(p=>`<li>${headAv(p.k,26)}<span><b>${nm(p.k)}</b> kam so weit wie ${compare(p.km)} <small>(${fmt(p.km)} km)</small></span></li>`).join('')}</ul>`,i++)}
+ ${R.bestDay?card('day','📅','Stärkster Tag',`<div class="rvbig"><b>${dayName(R.bestDay[0])}</b></div><p>Da kamen ${fmt(R.bestDay[1])} km zusammen.</p><div class="wkbars">${[0,1,2,3,4,5,6].map(j=>{const d=addD(R.W,j),v=entries.filter(e=>e.day===d).reduce((s,e)=>s+e.km,0);return `<span style="--h:${(v/(R.bestDay[1]||1)*100).toFixed(0)}%;--j:${j}" title="${fmt(v)} km"><i></i><small>${days[dOf(d).getDay()]}</small></span>`}).join('')}</div>`,i++):''}
+ ${R.boss.length?card('boss','👾','Boss-Schaden',R.boss.map(([m,v])=>{const x=GS.boss.months[m],n=esc(BOSSES[bossMi(m)].n);return `<p>${n}: <b>${fmt(v)}</b> Schaden${x?(x.def?' – besiegt! 🏆':`, noch ${fmt(Math.ceil(x.hp-x.dmg))} Lebenspunkte übrig.`):''}</p>`}).join(''),i++):''}
+ ${R.cards.length?card('alb','🖼️','Neue Album-Karten',`<ul class="rvl">${R.cards.slice(0,8).map(([k,c])=>`<li>${headAv(k,26)}<span><b>${nm(k)}</b> hat ${c[2]} ${esc(c[0])} erreicht</span></li>`).join('')}</ul>`,i++):''}
+ ${R.duels.length?card('duel','⚔️','Duelle',`<ul class="rvl">${R.duels.map(d=>`<li><span>${d.win?`<b>${nm(d.win)}</b> gewinnt gegen ${nm(d.win===d.fk?d.tk:d.fk)} und kassiert ${d.stake} Münzen`:`${nm(d.fk)} gegen ${nm(d.tk)}: Unentschieden!`}</span></li>`).join('')}</ul>`,i++):''}
+ </div><div class="rvf"><button class="go" data-close>Auf in die neue Woche!</button></div></div>`;
+ modal(html,'wide rvpop',d=>{if(auto)confetti(d.querySelector('.pd.p1'),60);
+  if(!calm.matches)d.querySelectorAll('[data-cu]').forEach(b=>{const to=+b.dataset.cu,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})});
+}
+function checkReview(){
+ if(!loaded)return;const thisW=wk(ymd(new Date())),W=addD(thisW,-7);
+ if(LS.get('wk-review')===W)return;LS.set('wk-review',W);
+ if(entries.some(e=>e.day>=W&&e.day<thisW)){popOpen=true;openReview(true);document.querySelector('dialog.rvpop')?.addEventListener('close',()=>{popOpen=false;setTimeout(nextPop,350)})}
+}
 // ===== Spiel-Ebene: gemeinsamer Zustand, Fenster, Level =====
 let GS={lv:{}},loaded=false;
 const LS={get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
