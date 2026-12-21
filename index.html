@@ -173,7 +173,7 @@ header h1 .runner{display:inline-block;animation:hop .9s ease-in-out infinite}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,max-content));justify-content:start}
 .stats>div,.stats>.stx{min-width:0}
 .stats>.stmore{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:0;background:none;border:0;backdrop-filter:none;animation:vin .35s}
-.stats>.stmore[hidden]{display:none}.stats>.stmore:hover{transform:none}
+.stppl span{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px}.stppl span.me{background:rgb(255 255 255/.3)}.stppl .hav{cursor:pointer}.stats>.stmore:hover{transform:none}
 .stmore span{background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.25);border-radius:99px;padding:5px 12px;font-size:14px;opacity:1}
 .stmore b{display:inline;font:800 18px/1 "Barlow Condensed",sans-serif}
 .deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -721,21 +721,25 @@ const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#18a0c8" d=
 const STOPS=[['Kumpfmühl',0,12.1,49.0],['München',125,11.58,48.14],['Innsbruck',290,11.4,47.27],['Brenner',325,11.5,47.0],['Bozen',410,11.35,46.5],['Verona',560,10.99,45.44],['Bologna',700,11.34,44.49],['Florenz',805,11.25,43.77],['Siena',880,11.33,43.32],['Rom',1110,12.5,41.9]];
 const GOAL=1110;
 const P=([,,lon,lat])=>[60+(lon-10.6)*95,20+(49.2-lat)*56];
-let prevStat=[],statOpen=false;
+let prevStat=[],statOpen='';
 const SPL={run:'gewalkt',jog:'gejoggt',row:'gerudert',bike:'geradelt',swim:'geschwommen'};
-// Kopf-Kacheln: persönliche Werte (wenn Name eingetragen), sonst alle; mittlere Kachel = Sportart mit den meisten km, antippen zeigt die anderen
+// Kopf-Kacheln: persönliche Werte (wenn Name eingetragen), sonst alle; mittlere Kachel = Sportart mit den meisten km,
+// antippen zeigt die anderen; Leute-Kachel antippen zeigt alle Mitspieler
 function renderStats(P){
  const ppl=P||ctx?.ppl||{},k=myKey(),mine=!!ppl[k],list=mine?ppl[k].list:entries;
  const km={};SPORTS.forEach(s=>km[s]=0);list.forEach(e=>{if(km[e.sport]!=null)km[e.sport]+=e.km});
  const tot=SPORTS.reduce((t,s)=>t+km[s],0),top=[...SPORTS].sort((x,y)=>km[y]-km[x])[0],np=Object.keys(ppl).length;
  const others=SPORTS.filter(s=>s!==top);
+ const people=Object.entries(ppl).map(([pk,p])=>({pk,who:p.who,km:p.list.reduce((t,e)=>t+e.km,0)})).sort((x,y)=>y.km-x.km);
+ const btn=(id,on,j,v,lab,tt)=>`<button type="button" class="stx${on?' on':''}" id="${id}" aria-expanded="${on}" title="${tt}"><b data-v="${v}" data-j="${j}">${fmt(prevStat[j]??0)}</b><span>${lab} <i aria-hidden="true">▾</i></span></button>`;
  $('stats').innerHTML=`<div><b data-v="${tot}" data-j="0">${fmt(prevStat[0]??0)}</b><span>${mine?'deine km gesamt':'km gesamt'}</span></div>`
-  +`<button type="button" class="stx${statOpen?' on':''}" id="statTop" aria-expanded="${statOpen}" title="Andere Sportarten zeigen"><b data-v="${km[top]}" data-j="1">${fmt(prevStat[1]??0)}</b><span>${SPI[top]} km ${SPL[top]} <i aria-hidden="true">▾</i></span></button>`
-  +`<div><b data-v="${np}" data-j="2">${fmt(prevStat[2]??0)}</b><span>${np===1?'Person':'Leute'}</span></div>`
-  +`<div class="stmore"${statOpen?'':' hidden'}>${others.map(s=>`<span>${SPI[s]} <b>${fmt(km[s])}</b> km ${SPL[s]}</span>`).join('')}</div>`;
+  +btn('statTop',statOpen==='sp',1,km[top],`${SPI[top]} km ${SPL[top]}`,'Andere Sportarten zeigen')
+  +btn('statPpl',statOpen==='pp',2,np,np===1?'Person':'Leute','Alle Mitspieler zeigen')
+  +(statOpen==='sp'?`<div class="stmore">${others.map(s=>`<span>${SPI[s]} <b>${fmt(km[s])}</b> km ${SPL[s]}</span>`).join('')}</div>`:'')
+  +(statOpen==='pp'?`<div class="stmore stppl">${people.length?people.map(x=>`<span${x.pk===k?' class="me"':''}>${headAv(x.pk,26)} ${esc(x.who)} <b>${fmt(x.km)}</b> km</span>`).join(''):'<span>Noch niemand dabei</span>'}</div>`:'');
  countUp();
 }
-document.addEventListener('click',e=>{if(!e.target.closest('#statTop'))return;statOpen=!statOpen;renderStats()});
+document.addEventListener('click',e=>{const b=e.target.closest('#statTop,#statPpl');if(!b)return;const w=b.id==='statTop'?'sp':'pp';statOpen=statOpen===w?'':w;renderStats()});
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function countUp(){document.querySelectorAll('#stats b[data-v]').forEach(b=>{const j=+b.dataset.j,to=+b.dataset.v,from=prevStat[j]??0;prevStat[j]=to;if(calm.matches||from===to){b.textContent=fmt(to);return}const t0=performance.now(),d=900;const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);b.textContent=fmt(from+(to-from)*e);if(k<1&&b.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const CONF=['#ff5a36','#f2b51d','#18a0c8','#e0457b','#8b5cf6','#16a34a'];
