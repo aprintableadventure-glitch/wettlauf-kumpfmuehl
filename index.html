@@ -229,7 +229,7 @@ section:hover h2 .em{transform:rotate(-10deg) scale(1.12)}
 .bd.no{filter:grayscale(1)}
 @keyframes float{50%{transform:translateY(-4px)}}
 #meBox{background:linear-gradient(160deg,color-mix(in srgb,var(--c-pk) 16%,var(--card)),color-mix(in srgb,var(--c-bl) 14%,var(--card)));border:0}
-#meBox>.av{animation:bob 2.6s ease-in-out infinite;box-shadow:0 10px 24px rgb(0 0 0/.15)}
+#meBox .meav>.av{animation:bob 2.6s ease-in-out infinite;box-shadow:0 10px 24px rgb(0 0 0/.15)}
 @keyframes bob{50%{transform:translateY(-6px) rotate(1deg)}}
 .coins svg{animation:coin 3s ease-in-out infinite}
 @keyframes coin{0%,70%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
@@ -266,6 +266,46 @@ section:hover h2 .em{transform:rotate(-10deg) scale(1.12)}
 .gate[hidden]{display:none}
 .gate form{background:var(--card);border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgb(0 0 0/.3)}
 .gate h2{margin-bottom:6px}.gate p{margin:0 0 10px;color:var(--mute);font-size:15px}
+
+/* ===== Level ===== */
+.hav{position:relative;display:inline-grid;place-items:center;border-radius:50%;padding:2px;vertical-align:middle;margin-right:8px;flex:none;cursor:pointer;isolation:isolate}
+.hav::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--line);z-index:-1}
+.hav .av{display:block;border-radius:50%;margin:0!important}
+.hav.t1::before{background:conic-gradient(#f3c09a,#b8733a,#f3c09a,#8a5428,#f3c09a)}
+.hav.t2::before{background:conic-gradient(#fff,#9aa9b8,#f1f5f9,#64748b,#fff)}
+.hav.t3::before{background:conic-gradient(#fff3b0,#f2b51d,#fff3b0,#b7860b,#fff3b0)}
+.hav.t4::before,.hav.t5::before{background:conic-gradient(#ff5a36,#f2b51d,#16a34a,#18a0c8,#8b5cf6,#e0457b,#ff5a36)}
+.hav.t3,.hav.t4,.hav.t5{padding:2.5px}
+.hav.t5::before{animation:spin 4s linear infinite;box-shadow:0 0 8px #f2b51d}
+.hav.t5::after{content:"✦";position:absolute;top:-7px;right:-3px;font-size:11px;color:#f2b51d;text-shadow:0 0 4px #fff;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{50%{transform:scale(.5) rotate(40deg);opacity:.4}}
+.lvb{position:absolute;right:-6px;bottom:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--ink);color:var(--card);font:800 11px/17px "Barlow Condensed",sans-serif;font-style:normal;text-align:center;padding:0 3px;box-shadow:0 0 0 2px var(--card)}
+.hav.big .lvb{font-size:13px;height:20px;line-height:20px;min-width:20px;border-radius:10px}
+.rc .hav{margin-right:0}
+.xp{margin-top:12px;text-align:left;background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:14px;padding:10px 12px}
+.xph{display:flex;align-items:center;gap:10px}.xph b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif}.xph small,.xp>small{font-size:12.5px;color:var(--mute)}
+.xpbar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:8px 0 4px;box-shadow:inset 0 1px 2px rgb(0 0 0/.15)}
+.xpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#18a0c8,#16a34a);background-size:200% 100%;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both,xpflow 3s linear infinite;transform-origin:left;position:relative}
+@keyframes xpflow{to{background-position:-200% 0}}
+.meav{display:inline-block;cursor:pointer}
+/* ===== Fenster ===== */
+dialog.mdl{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:24px;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 30px 80px rgb(0 0 0/.35);animation:mdlin .45s cubic-bezier(.2,1.4,.4,1) both;overscroll-behavior:contain}
+dialog.mdl.wide{width:min(760px,calc(100vw - 20px))}
+dialog.mdl::backdrop{background:rgb(11 26 34/.55);backdrop-filter:blur(5px)}
+dialog.mdl.out{animation:mdlout .22s ease-in both}
+@keyframes mdlin{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes mdlout{to{opacity:0;transform:translateY(16px) scale(.96)}}
+.mx{position:sticky;top:10px;float:right;margin:10px 10px -46px 0;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink);font-size:17px;cursor:pointer}
+.mx:hover{background:var(--acc);color:#fff}
+.lvup{text-align:center;padding:34px 22px 22px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c-go) 30%,transparent),transparent 60%)}
+.lvup h2{justify-content:center;font-size:48px;margin:14px 0 4px;background:linear-gradient(90deg,#8b5cf6,#e0457b,#ff5a36);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lvup p{color:var(--mute);margin:0 0 6px}
+.hav.huge{padding:6px}.hav.huge .av{animation:lvpop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes lvpop{from{transform:scale(.2) rotate(-30deg)}}
+.burst{position:absolute;left:50%;top:110px;width:0;height:0}
+.burst i{position:absolute;left:-3px;top:-150px;width:6px;height:150px;transform-origin:3px 150px;background:linear-gradient(transparent,color-mix(in srgb,var(--c-go) 50%,transparent));border-radius:3px;animation:rays 12s linear infinite}
+.burst i:nth-child(1){rotate:0deg}.burst i:nth-child(2){rotate:30deg}.burst i:nth-child(3){rotate:60deg}.burst i:nth-child(4){rotate:90deg}.burst i:nth-child(5){rotate:120deg}.burst i:nth-child(6){rotate:150deg}.burst i:nth-child(7){rotate:180deg}.burst i:nth-child(8){rotate:210deg}.burst i:nth-child(9){rotate:240deg}.burst i:nth-child(10){rotate:270deg}.burst i:nth-child(11){rotate:300deg}.burst i:nth-child(12){rotate:330deg}
+@keyframes rays{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.deco,.boom{display:none}}
 </style>
 </head>
@@ -584,7 +624,7 @@ function renderShop(){
  const k=key($('who').value||''),cat=val('cat');
  if(!k){$('meBox').innerHTML=`${av(null,200)}<p>Trag oben bei „Dein Name“ ein, wer du bist. Dann siehst du hier deine Münzen und kannst einkaufen.</p>`;$('items').innerHTML='';return}
  const w=wallet(k),nm=esc(ctx?.ppl[k]?.who||$('who').value.trim());
- $('meBox').innerHTML=`${av(w.eq,200)}<div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25) · ${fmt(w.spent)} ausgegeben</p>`;
+ $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25) · ${fmt(w.spent)} ausgegeben</p>`+xpBox(k);
  document.querySelectorAll('#cats label').forEach(l=>{const c=l.htmlFor.slice(2);l.classList.toggle('hasnew',ITEMS.some(i=>i.cat===c&&isNew(i)&&!w.owned.has(i.id)))});
  $('items').innerHTML=ITEMS.filter(i=>i.cat===cat).map(i=>{
   const has=i.p===0||w.owned.has(i.id),on=w.eq[cat]===i.id,ok=reqOk(i.req,w);
@@ -701,6 +741,7 @@ function render(){
   for(const e of p.list)byDay[e.day]=(byDay[e.day]||0)+e.km;
   Object.assign(p,streaks(p.list),{km:p.list.reduce((s,e)=>s+e.km,0),maxDay:Math.max(0,...Object.values(byDay)),both:new Set(p.list.map(e=>e.sport)).size>=2,wins:wins[k]||0,ups:ups[k]||0});
  }
+ computeGame(ppl);
  const king=top(wt[thisW])[0]?.[0];
  const icons=k=>{const p=ppl[k];return (k===king?`<span class="ico cr" title="Führt diese Woche">${CROWN}</span>`:'')+(p&&p.cur>=2?`<span class="ico fl" title="${p.cur} Tage in Folge">${FLAME}${p.cur}</span>`:'')};
  const name=k=>esc(ppl[k]?.who||k);
@@ -716,7 +757,7 @@ function render(){
  const max=rows[0]?.tot||1;
  setH('board',rows.length?rows.map((p,i)=>{
   const sc=k=>fs==='all'?p[k]*FX[k]:fs===k?p[k]:0,r=sc('run'),j=sc('jog'),w=sc('row');
-  return `<li class="rk" style="--i:${i}"><span class="pos">${i+1}</span><span class="nm">${av(eqOf(p.k),32,null,true)}${name(p.k)}${icons(p.k)}</span><span class="km">${fmt(p.tot)} <small>${fs==='all'?'Pkt':'km'}</small></span>
+  return `<li class="rk" style="--i:${i}"><span class="pos">${i+1}</span><span class="nm">${headAv(p.k,32)}${name(p.k)}${icons(p.k)}</span><span class="km">${fmt(p.tot)} <small>${fs==='all'?'Pkt':'km'}</small></span>
   <span class="bar" style="--i:${i}"><i class="r" style="width:${r/max*100}%"></i><i class="j" style="width:${j/max*100}%"></i><i class="w" style="width:${w/max*100}%"></i></span>
   <span class="sub">${esc(titleOf(p.k))} · ${fs==='all'?['run','jog','row'].filter(k=>p[k]).map(k=>`${SP[k]} ${fmt(p[k])} km`).join(' · ')+' · ':''}${p.n} ${p.n===1?'Eintrag':'Einträge'}</span></li>`}).join('')
   :'<li class="empty">In diesem Zeitraum noch keine Kilometer. Los geht\'s!</li>');
@@ -738,7 +779,7 @@ function render(){
  $('zMe').hidden=!racers.some(r=>r.k===key($('who').value||''));
  setH('racers',racers.length?racers.map((r,j)=>{const w=r.w,lapT=w.lap?` · Runde ${w.lap+1}`:'';
   const where=w.lap&&w.inLap<1?'In Rom angekommen!':w.i===0&&w.inLap<1?'Am Start in Kumpfmühl':`Zwischen ${w.a[0]} und ${w.b[0]}, noch ${fmt(w.b[1]-w.inLap)} km bis ${w.b[0]}`;
-  return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${av(eqOf(r.k),40,null,true)}<div><b>${esc(r.who)}</b><span>${w.lap?`Schon ${w.lap}× in Rom. `:''}${where}</span><div class="prog"><i style="width:${w.inLap/GOAL*100}%;background:${r.c}"></i></div></div><span class="km">${fmt(w.inLap)}<small> km${lapT}</small></span></li>`}).join('')
+  return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${headAv(r.k,40)}<div><b>${esc(r.who)}</b><span>${w.lap?`Schon ${w.lap}× in Rom. `:''}${where}</span><div class="prog"><i style="width:${w.inLap/GOAL*100}%;background:${r.c}"></i></div></div><span class="km">${fmt(w.inLap)}<small> km${lapT}</small></span></li>`}).join('')
   :'<li class="empty">Noch ist niemand losgelaufen. Mit dem ersten Eintrag erscheinst du auf der Karte.</li>');
  $('gTxt').textContent=racers.length?`Alle zusammen haben ${fmt(all)} Punkt-km. Damit wäre die Gruppe ${all>=GOAL?`schon ${fmt(all/GOAL)}× in Rom gewesen`:`schon bei ${where(all).a[0]}`}.`:'';
 
@@ -766,7 +807,7 @@ function render(){
   <span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderShop();
+ ctx={ppl};renderShop();checkLevelUp();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)} und 1 km Rudergerät als ${fmt(FX.row)} Punkte, weil man auf dem Rudergerät in der gleichen Zeit etwa doppelt so weit kommt. Die Ranglisten für die einzelnen Geräte zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -821,6 +862,46 @@ $('f').addEventListener('submit',async e=>{
  $('go').disabled=false;
 });
 
+// ===== Spiel-Ebene: gemeinsamer Zustand, Fenster, Level =====
+let GS={lv:{}},loaded=false;
+const LS={get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const myKey=()=>key($('who').value||'');
+// Level: XP aus Punkten plus kleine Boni, Kurve wird langsam steiler
+const xpNeed=L=>6*(L-1)**2+24*(L-1);
+function lvOf(xp){let L=1;while(xpNeed(L+1)<=xp)L++;const a=xpNeed(L),b=xpNeed(L+1);return {L,xp:Math.floor(xp),cur:Math.floor(xp-a),need:b-a,f:Math.max(0,Math.min(1,(xp-a)/(b-a)))}}
+const TIERS=[[1,'Kein Rahmen'],[5,'Bronze-Ring'],[10,'Silber-Ring'],[15,'Gold-Ring'],[20,'Regenbogen-Ring'],[30,'Sternenstaub-Ring']];
+const tierN=L=>TIERS.reduce((t,[m],i)=>L>=m?i:t,0);
+const headAv=(k,s=32)=>{const l=GS.lv[k];return `<span class="hav t${l?tierN(l.L):0}" data-st="${esc(k)}">${av(eqOf(k),s,null,true)}${l?`<i class="lvb" title="Level ${l.L}">${l.L}</i>`:''}</span>`};
+// Fenster (dialog) und Warteschlange für Überraschungen
+const popQ=[];let popOpen=false;
+function modal(html,cls='',onShow,onClose){
+ const d=document.createElement('dialog');d.className='mdl '+cls;
+ d.innerHTML=`<button class="mx" type="button" aria-label="Schließen">✕</button>${html}`;
+ document.body.appendChild(d);
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.mx,[data-close]'))d.close()});
+ d.addEventListener('close',()=>{d.classList.add('out');setTimeout(()=>d.remove(),calm.matches?0:220);onClose&&onClose()});
+ d.showModal();onShow&&onShow(d);return d;
+}
+function pop(html,cls,onShow){popQ.push([html,cls,onShow]);nextPop()}
+function nextPop(){if(popOpen||!popQ.length||document.querySelector('dialog[open]'))return;const [h,c,s]=popQ.shift();popOpen=true;modal(h,'pop '+(c||''),s,()=>{popOpen=false;setTimeout(nextPop,350)})}
+function xpBox(k){const l=GS.lv[k];if(!l)return '';const t=tierN(l.L),nx=TIERS[t+1];
+ return `<div class="xp"><div class="xph"><span class="hav t${t} big">${av(eqOf(k),44,null,true)}<i class="lvb">${l.L}</i></span><div><b>Level ${l.L}</b><small>${fmt(l.cur)} / ${fmt(l.need)} XP bis Level ${l.L+1}</small></div></div><div class="xpbar"><i style="width:${(l.f*100).toFixed(1)}%"></i></div>${nx?`<small>Ab Level ${nx[0]}: ${nx[1]} für deinen Avatar</small>`:'<small>Höchster Rahmen erreicht ✨</small>'}</div>`}
+function computeGame(ppl){
+ const lv={};
+ for(const k in ppl){const p=ppl[k],P0=p.list.reduce((s,e)=>s+pts(e),0);
+  p.badgeN=BADGES.filter(b=>b.t(p)).length;
+  p.xp=P0+30*p.wins+15*p.ups+5*p.best+20*p.badgeN;
+  lv[k]=lvOf(p.xp)}
+ GS={ppl,lv};
+}
+function checkLevelUp(){
+ const k=myKey(),l=GS.lv[k];if(!loaded||!k||!l)return;
+ const sk='wk-lv-'+k,old=+LS.get(sk,0);
+ LS.set(sk,l.L);
+ if(old&&l.L>old){const t=tierN(l.L),nt=tierN(old)<t;
+  pop(`<div class="lvup"><div class="burst" aria-hidden="true">${'<i></i>'.repeat(12)}</div><span class="hav t${t} huge">${av(eqOf(k),120,null,true)}</span><h2>Level ${l.L}!</h2><p>Stark, ${esc(GS.ppl[k]?.who||'')}! Du bist von Level ${old} auf Level ${l.L} aufgestiegen.${nt?` Neu: <b>${TIERS[t][1]}</b> um deinen Avatar.`:''}</p><button class="go" data-close>Weiter so!</button></div>`,'lvpop',d=>confetti(d.querySelector('.hav'),70))}
+}
+
 const FB_CONFIG={apiKey:"AIzaSyCYJOkb89THlUCV0ilcXpUF6ARSHExc6kg",authDomain:"wettlauf-kumpfmuehl.firebaseapp.com",projectId:"wettlauf-kumpfmuehl",storageBucket:"wettlauf-kumpfmuehl.firebasestorage.app",messagingSenderId:"341608177450",appId:"1:341608177450:web:6549c4e65e756e41c80853"};
 const FB_V='13.5.1';
 function groupCode(){
@@ -863,6 +944,7 @@ render();
  db.collection('entries').onSnapshot(s=>{
   clearTimeout(t);
   entries=s.docs.map(x=>({id:x.id,...x.data()})).filter(e=>typeof e.who==='string'&&e.who.trim()&&e.km>0&&SP[e.sport]&&/^\d{4}-\d\d-\d\d$/.test(e.day));
+  loaded=true;
   $('go').disabled=false;if(/^(Verbinde|Die Verb)/.test($('msg').textContent))$('msg').textContent='';
   render();
  },err=>{clearTimeout(t);$('msg').textContent='Daten konnten nicht geladen werden: '+(err.message||err)});
