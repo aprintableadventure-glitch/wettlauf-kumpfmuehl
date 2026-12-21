@@ -167,6 +167,15 @@ header h1 .runner{display:inline-block;animation:hop .9s ease-in-out infinite}
 .stats>div{background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.28);backdrop-filter:blur(4px);border-radius:14px;padding:8px 14px;transition:transform .2s}
 .stats>div:hover{transform:translateY(-3px) rotate(-1deg)}
 .stats{gap:10px}
+.stats>.stx{font:inherit;color:inherit;text-align:left;cursor:pointer;background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.28);backdrop-filter:blur(4px);border-radius:14px;padding:8px 14px;transition:transform .2s,background .2s}
+.stats>.stx:hover{transform:translateY(-3px) rotate(1deg)}.stats>.stx.on{background:rgb(255 255 255/.28)}
+.stx i{display:inline-block;font-style:normal;font-size:11px;transition:transform .25s}.stx.on i{transform:rotate(180deg)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,max-content));justify-content:start}
+.stats>div,.stats>.stx{min-width:0}
+.stats>.stmore{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:0;background:none;border:0;backdrop-filter:none;animation:vin .35s}
+.stats>.stmore[hidden]{display:none}.stats>.stmore:hover{transform:none}
+.stmore span{background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.25);border-radius:99px;padding:5px 12px;font-size:14px;opacity:1}
+.stmore b{display:inline;font:800 18px/1 "Barlow Condensed",sans-serif}
 .deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .deco i{position:absolute;bottom:-40px;border-radius:50%;opacity:.55;animation:rise linear infinite}
 @keyframes rise{from{transform:translateY(0) scale(.8)}to{transform:translateY(-360px) scale(1.15);opacity:0}}
@@ -546,7 +555,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
 <header>
  <div class="wrap hwrap"><div class="htxt">
   <h1><span>Wettlauf Kumpfmühl</span><span class="runner" aria-hidden="true">🏃</span></h1>
-  <p>Walking Pad, Joggen, Rudern, Radeln und Schwimmen unter Freunden. Kilometer eintragen, gemeinsam nach Rom, und wer holt sich diese Woche die Krone?</p>
+  <p>Walking Pad, Joggen, Rudern, Radeln und Schwimmen unter Freunden. Kilometer eintragen, jeder auf eigenem Weg nach Rom, und wer holt sich diese Woche die Krone?</p>
   <div class="stats" id="stats"><div><b>–</b><span>km gesamt</span></div></div>
  </div><div class="hero" id="hero"></div></div>
  <div class="deco" id="deco" aria-hidden="true"></div><svg class="waves" viewBox="0 0 2400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q150 10 300 40 T600 40 T900 40 T1200 40 T1500 40 T1800 40 T2100 40 T2400 40 V70 H0Z" fill="rgb(255 255 255/.14)"/></svg><svg class="waves b" viewBox="0 0 2400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 Q100 34 200 52 T400 52 T600 52 T800 52 T1000 52 T1200 52 T1400 52 T1600 52 T1800 52 T2000 52 T2200 52 T2400 52 V70 H0Z" fill="rgb(255 255 255/.2)"/></svg>
@@ -712,7 +721,21 @@ const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#18a0c8" d=
 const STOPS=[['Kumpfmühl',0,12.1,49.0],['München',125,11.58,48.14],['Innsbruck',290,11.4,47.27],['Brenner',325,11.5,47.0],['Bozen',410,11.35,46.5],['Verona',560,10.99,45.44],['Bologna',700,11.34,44.49],['Florenz',805,11.25,43.77],['Siena',880,11.33,43.32],['Rom',1110,12.5,41.9]];
 const GOAL=1110;
 const P=([,,lon,lat])=>[60+(lon-10.6)*95,20+(49.2-lat)*56];
-let prevStat=[];
+let prevStat=[],statOpen=false;
+const SPL={run:'gewalkt',jog:'gejoggt',row:'gerudert',bike:'geradelt',swim:'geschwommen'};
+// Kopf-Kacheln: persönliche Werte (wenn Name eingetragen), sonst alle; mittlere Kachel = Sportart mit den meisten km, antippen zeigt die anderen
+function renderStats(P){
+ const ppl=P||ctx?.ppl||{},k=myKey(),mine=!!ppl[k],list=mine?ppl[k].list:entries;
+ const km={};SPORTS.forEach(s=>km[s]=0);list.forEach(e=>{if(km[e.sport]!=null)km[e.sport]+=e.km});
+ const tot=SPORTS.reduce((t,s)=>t+km[s],0),top=[...SPORTS].sort((x,y)=>km[y]-km[x])[0],np=Object.keys(ppl).length;
+ const others=SPORTS.filter(s=>s!==top);
+ $('stats').innerHTML=`<div><b data-v="${tot}" data-j="0">${fmt(prevStat[0]??0)}</b><span>${mine?'deine km gesamt':'km gesamt'}</span></div>`
+  +`<button type="button" class="stx${statOpen?' on':''}" id="statTop" aria-expanded="${statOpen}" title="Andere Sportarten zeigen"><b data-v="${km[top]}" data-j="1">${fmt(prevStat[1]??0)}</b><span>${SPI[top]} km ${SPL[top]} <i aria-hidden="true">▾</i></span></button>`
+  +`<div><b data-v="${np}" data-j="2">${fmt(prevStat[2]??0)}</b><span>${np===1?'Person':'Leute'}</span></div>`
+  +`<div class="stmore"${statOpen?'':' hidden'}>${others.map(s=>`<span>${SPI[s]} <b>${fmt(km[s])}</b> km ${SPL[s]}</span>`).join('')}</div>`;
+ countUp();
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#statTop'))return;statOpen=!statOpen;renderStats()});
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function countUp(){document.querySelectorAll('#stats b[data-v]').forEach(b=>{const j=+b.dataset.j,to=+b.dataset.v,from=prevStat[j]??0;prevStat[j]=to;if(calm.matches||from===to){b.textContent=fmt(to);return}const t0=performance.now(),d=900;const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);b.textContent=fmt(from+(to-from)*e);if(k<1&&b.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const CONF=['#ff5a36','#f2b51d','#18a0c8','#e0457b','#8b5cf6','#16a34a'];
@@ -1060,10 +1083,7 @@ function render(){
  $('fx').textContent='Punkte pro km: '+SPORTS.map(k=>`${SP[k]} ${fmt(FX[k])}`).join(', ');
 
  // Kopf
- const kmOf=k=>entries.filter(e=>e.sport===k).reduce((s,e)=>s+e.km,0),tot=entries.reduce((s,e)=>s+e.km,0),all=entries.reduce((s,e)=>s+pts(e),0);
- const np=Object.keys(ppl).length;
- $('stats').innerHTML=[[tot,'km gesamt'],...[['run','km gewalkt'],['jog','km gejoggt'],['row','km gerudert'],['bike','km geradelt'],['swim','km geschwommen']].filter(([k])=>k==='run'||kmOf(k)>0).map(([k,t])=>[kmOf(k),t]),[np,np===1?'Person':'Leute']].map(([b,s],j)=>`<div><b data-v="${b}" data-j="${j}">${fmt(prevStat[j]??0)}</b><span>${s}</span></div>`).join('');
- countUp();
+ renderStats(ppl);
 
  // Ziel: jeder auf eigener Strecke
  const COL=['#ff5a36','#18a0c8','#e0457b','#f2b51d','#0b5d7a','#8b5cf6','#16a34a','#c2410c','#334155','#0ea5e9'];
@@ -1113,7 +1133,7 @@ function render(){
 }
 
 document.addEventListener('change',e=>{if(e.target.name==='fs'||e.target.name==='ft')render();if(e.target.name==='cat')renderShop()});
-$('who').addEventListener('input',()=>{if(ctx){renderHero();renderShop();renderAlbum();renderPlay();renderVote()}});
+$('who').addEventListener('input',()=>{if(ctx){renderStats();renderHero();renderShop();renderAlbum();renderPlay();renderVote()}});
 $('items').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled||!db)return;
  const k=key($('who').value||'');if(!k)return;
