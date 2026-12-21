@@ -2104,6 +2104,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-remt]');if
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-invite]'))return;const url=location.href.replace(/!admin$/,''),txt='Lauf mit mir nach Rom! 🏃🚴🏊 Kilometer sammeln, Avatar einkleiden, Boss besiegen. Einfach den Link öffnen und deinen Namen eintragen:';
  if(navigator.share){try{await navigator.share({title:'Wettlauf Kumpfmühl',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(txt+' '+url);toast('🔗 Einladungs-Link kopiert')}catch(x){prompt('Diesen Link verschicken:',url)}});
+// ===== Offline: App startet auch ohne Netz (Daten kommen aus dem Firestore-Speicher) =====
+if('serviceWorker' in navigator&&(location.protocol==='https:'||window.__swTest))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // ===== Team-Woche: jede Woche automatisch zwei ausgeglichene Teams =====
 const TEAM_SINCE='2026-12-21',TEAM_C=20;
 const TEAMN=[['🦔','Igel'],['🐇','Hasen'],['🥨','Brezn'],['🌭','Weißwürste'],['🦉','Nachteulen'],['🐓','Frühaufsteher'],['🐢','Schildkröten'],['🐆','Geparden'],['⛵','Galeeren'],['🚲','Drahtesel'],['🍕','Pizzen'],['🍝','Spaghetti'],['🦁','Löwen'],['🐺','Wölfe'],['☕','Espressi'],['🍦','Gelati']];
