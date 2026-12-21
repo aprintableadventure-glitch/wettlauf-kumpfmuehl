@@ -347,6 +347,37 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
 .brewi .av{border-radius:10px;display:block}
 .tprev.sm{height:auto;font-size:15px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,transparent);display:block;text-align:center;max-width:90px}
 .bhist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bhist span{font-size:12.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.bhist .ok{background:color-mix(in srgb,var(--c-gr) 15%,transparent);color:var(--ink);border-color:transparent}
+
+/* ===== Album ===== */
+.s-album{--sc:#16a34a;--d:3}
+.ahead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;margin-bottom:14px}
+.ahead b{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--sc)}
+.aprog{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.aprog i{display:block;height:100%;border-radius:99px;background:repeating-linear-gradient(-45deg,#16a34a 0 8px,#22c55e 8px 16px);animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.aoth{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute)}.aoth span{display:inline-flex;align-items:center}.aoth .hav{margin-right:4px}.aoth .lvb{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{all:unset;box-sizing:border-box;display:block;aspect-ratio:3/4;perspective:900px;cursor:pointer;animation:up .5s both;animation-delay:calc(var(--i)*40ms);border-radius:16px}
+.card:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.card .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.card.flip .in{transform:rotateY(180deg)}
+.card .fr,.card .bk{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgb(0 0 0/.14),inset 0 0 0 5px #fffaf0,inset 0 0 0 6.5px color-mix(in srgb,var(--rc) 50%,transparent);background:#fffaf0}
+.card .fr svg{position:absolute;inset:5px 5px 38% 5px;width:calc(100% - 10px);height:calc(62% - 5px);border-radius:11px 11px 4px 4px}
+.cem{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);font-size:40px;filter:drop-shadow(0 3px 2px rgb(0 0 0/.25));animation:float 3s ease-in-out infinite}
+.cn{position:absolute;left:0;right:0;bottom:0;height:38%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px 8px;color:#3b2a1e}
+.cn b{font:800 19px/1.05 "Barlow Condensed",sans-serif}.cn small{font-size:12px;color:color-mix(in srgb,var(--rc) 70%,#3b2a1e);font-weight:600}
+.shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.65) 48%,transparent 60%);transform:translateX(-120%);animation:sheen 5s ease-in-out infinite;animation-delay:calc(var(--i)*.3s);pointer-events:none}
+.card .bk{transform:rotateY(180deg);padding:12px 11px;gap:5px;overflow:auto;text-align:left;color:#3b2a1e;background:repeating-linear-gradient(0deg,#fffaf0 0 17px,color-mix(in srgb,var(--rc) 14%,#fffaf0) 17px 18px);font-size:12.5px;line-height:1.36}
+.card .bk b{font:800 17px/1.1 "Barlow Condensed",sans-serif;color:var(--rc)}
+.card .bk small{margin-top:auto;font-weight:700;color:var(--rc)}
+.card.lock{cursor:default}.card.lock .fr{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 6%,var(--card)) 0 10px,color-mix(in srgb,var(--ink) 10%,var(--card)) 10px 20px);box-shadow:inset 0 0 0 2px var(--line);border:2px dashed var(--line)}
+.card.lock.next .fr{border-color:var(--rc);animation:nextc 2s ease-in-out infinite}@keyframes nextc{50%{box-shadow:inset 0 0 0 2px var(--line),0 0 0 4px color-mix(in srgb,var(--rc) 25%,transparent)}}
+@media(max-width:560px){#album .cards{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:46%;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -4px}#album .card{scroll-snap-align:start}}
+.card.lock .cn{color:var(--mute)}.card.lock .cn small{color:var(--mute)}
+.q{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font:800 54px/1 "Barlow Condensed",sans-serif;color:color-mix(in srgb,var(--rc) 45%,var(--mute));opacity:.6}
+.newcards{text-align:center;padding:30px 20px 20px}.newcards h2{justify-content:center;font-size:38px}.newcards p{color:var(--mute);margin:6px 0 14px}
+.cards.pop{grid-template-columns:repeat(auto-fit,minmax(120px,150px));justify-content:center;margin-bottom:16px}
+.cards.pop .card{animation:dealin .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*180ms + .2s)}
+@keyframes dealin{from{opacity:0;transform:translateY(-60px) rotate(-20deg) scale(.5)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.deco,.boom{display:none}}
 </style>
 </head>
@@ -418,6 +449,11 @@ dialog.mdl.out{animation:mdlout .22s ease-in both}
     <p class="note">Strecke ca. 1.110 km über München, Kufstein, Brenner, Verona, Bologna, Florenz und die Via Cassia. Karte vereinfacht, beim Reinzoomen erscheinen rund 40 Zwischenorte. Tipp auf eine Person zeigt sie auf der Karte. Jeder läuft seine eigene Strecke mit seinen Punkten. Nach Rom geht es wieder von vorn los, als nächste Runde.</p>
    </div>
   </div>
+ </section>
+
+ <section class="full s-album" id="sec-album">
+  <h2><span class="em" aria-hidden="true">🖼️</span>Sammelalbum</h2>
+  <div id="album"></div>
  </section>
 
  <section class="full s-week">
@@ -861,7 +897,7 @@ function render(){
   <span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderShop();renderBoss();checkLevelUp();
+ ctx={ppl};renderShop();renderBoss();renderAlbum();checkLevelUp();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)} und 1 km Rudergerät als ${fmt(FX.row)} Punkte, weil man auf dem Rudergerät in der gleichen Zeit etwa doppelt so weit kommt. Die Ranglisten für die einzelnen Geräte zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -869,7 +905,7 @@ function render(){
 }
 
 document.addEventListener('change',e=>{if(e.target.name==='fs'||e.target.name==='ft')render();if(e.target.name==='cat')renderShop()});
-$('who').addEventListener('input',()=>{if(ctx)renderShop()});
+$('who').addEventListener('input',()=>{if(ctx){renderShop();renderAlbum()}});
 $('items').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled||!db)return;
  const k=key($('who').value||'');if(!k)return;
@@ -1012,6 +1048,61 @@ function renderBoss(){
   if(b.def&&old<b.hp){setTimeout(()=>{confetti(fig,80);toast(`🏆 ${B.n} besiegt!`)},900)}
  }
 }
+// ===== Sehenswürdigkeiten-Album =====
+const CARDS=[
+ ['Kumpfmühl',0,'🏠','by','Start in Regensburg! Die Altstadt mit Stadtamhof ist seit 2006 UNESCO-Welterbe, und die Steinerne Brücke ist über 850 Jahre alt.'],
+ ['Freising',80,'🍺','by','Die Brauerei Weihenstephan gilt als älteste noch bestehende Brauerei der Welt. Gebraut wird dort schon seit dem Mittelalter.'],
+ ['München',125,'🥨','by','Das erste Oktoberfest 1810 war ein Pferderennen zur Hochzeit von Kronprinz Ludwig und Therese. Daher heißt die Wiese Theresienwiese.'],
+ ['Rosenheim',185,'🚓','by','Bekannt aus dem Fernsehen: Die „Rosenheim-Cops“ ermitteln hier seit 2002, bei erstaunlich vielen Morden für so eine gemütliche Stadt.'],
+ ['Kufstein',215,'🎹','alp','Auf der Festung Kufstein steht die Heldenorgel, eine der größten Freiluftorgeln der Welt. Sie spielt jeden Tag um zwölf Uhr mittags.'],
+ ['Innsbruck',290,'⛷️','alp','Innsbruck war gleich zweimal Gastgeber Olympischer Winterspiele: 1964 und 1976.'],
+ ['Brenner',325,'⛰️','alp','Mit rund 1.370 m ist der Brenner einer der niedrigsten Pässe über den Alpenhauptkamm. Schon die Römer zogen hier über die Berge.'],
+ ['Brixen',365,'⛪','alp','Brixen gilt als älteste Stadt Tirols und wurde im Jahr 901 zum ersten Mal erwähnt.'],
+ ['Bozen',410,'🧊','alp','Hier wohnt Ötzi: Die rund 5.300 Jahre alte Gletschermumie liegt gut gekühlt im Südtiroler Archäologiemuseum.'],
+ ['Trient',465,'📜','alp','Von 1545 bis 1563 tagte hier das Konzil von Trient. 18 Jahre Sitzung – dagegen ist jedes Meeting ein Sprint.'],
+ ['Verona',560,'💘','po','In der Arena di Verona, einem fast 2.000 Jahre alten römischen Amphitheater, wird jeden Sommer Oper gespielt.'],
+ ['Modena',660,'🏎️','po','Heimat des Aceto Balsamico und Geburtsstadt von Luciano Pavarotti. Ferrari sitzt gleich nebenan in Maranello.'],
+ ['Bologna',700,'🍝','po','Die Universität von Bologna (1088) gilt als älteste der westlichen Welt. Spaghetti Bolognese bestellt hier keiner: Man isst Tagliatelle al ragù.'],
+ ['Florenz',805,'🎨','tos','Brunelleschis Domkuppel ist bis heute die größte Ziegelkuppel der Welt. Wer hinauf will, nimmt 463 Stufen. Gutes Training!'],
+ ['Monteriggioni',865,'🏰','tos','Das kleine Mauerstädtchen mit seinen 14 Türmen kommt schon in Dantes „Göttlicher Komödie“ vor.'],
+ ['Siena',880,'🐎','tos','Beim Palio rasen zweimal im Jahr Pferde ohne Sattel um die Piazza del Campo. Das ganze Rennen dauert nur etwa 90 Sekunden.'],
+ ['Bolsena',980,'🌋','lat','Der Lago di Bolsena gilt als größter Vulkansee Europas. Baden ist erlaubt, Ausbrüche sind seit langem keine mehr.'],
+ ['Viterbo',1010,'🗝️','lat','Hier fand die längste Papstwahl der Geschichte statt: fast drei Jahre (1268–1271). Am Ende sperrte man die Kardinäle ein und deckte sogar das Dach ab.'],
+ ['Rom',1110,'🏛️','lat','Geschafft! In den Trevi-Brunnen werfen Besucher jedes Jahr weit über eine Million Euro. Das Geld geht an die Caritas.']
+];
+const REG={by:['Bayern','#18a0c8'],alp:['Alpen','#0b5d7a'],po:['Poebene','#16a34a'],tos:['Toskana','#e0457b'],lat:['Latium','#ff5a36']};
+function scene(r){
+ const sky={by:['#bfe7fb','#eaf7ff'],alp:['#a9d8f5','#e6f4ff'],po:['#ffe0a8','#fff5e0'],tos:['#ffd08a','#ffeccc'],lat:['#ffb48a','#ffe2c4']}[r];
+ const g=`<defs><linearGradient id="sk-${r}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="160" height="100" fill="url(#sk-${r})"/>`;
+ const sun=r==='by'||r==='alp'?'<circle cx="128" cy="22" r="10" fill="#fff6c2"/>':'<circle cx="124" cy="30" r="14" fill="#fff1b8" opacity=".9"/>';
+ const cl='<g fill="#fff" opacity=".85"><ellipse cx="34" cy="20" rx="14" ry="5"/><ellipse cx="44" cy="17" rx="9" ry="5"/></g>';
+ const L={
+  by:'<path d="M0 70 Q30 52 60 64 T120 60 T160 64 V100 H0Z" fill="#9bd18b"/><path d="M0 82 Q40 70 80 80 T160 78 V100 H0Z" fill="#6fb35f"/><g fill="#5b6b7a"><rect x="104" y="44" width="8" height="18"/><circle cx="108" cy="42" r="5"/><path d="M108 32v6" stroke="#5b6b7a" stroke-width="1.5"/></g>',
+  alp:'<path d="M-4 76 L30 30 L50 54 L78 18 L112 60 L130 40 L164 76Z" fill="#7d97a6"/><path d="M30 30 L38 41 L22 41Z M78 18 L88 31 L68 31Z M130 40 L137 49 L123 49Z" fill="#fff"/><path d="M0 74 Q40 64 80 74 T160 72 V100 H0Z" fill="#8cc97a"/><path d="M0 88 Q50 80 100 88 T160 86 V100 H0Z" fill="#5fa851"/>',
+  po:'<path d="M0 66 H160 V100 H0Z" fill="#cfe39b"/><path d="M0 76 H160M0 86 H160M0 95 H160" stroke="#a9c96e" stroke-width="2"/>'+[14,30,46,112,128,144].map(x=>`<ellipse cx="${x}" cy="54" rx="4" ry="14" fill="#4d7c3a"/><path d="M${x} 66v4" stroke="#6b4f2a" stroke-width="2"/>`).join(''),
+  tos:'<path d="M0 64 Q30 46 64 60 T130 52 T160 58 V100 H0Z" fill="#d7c06a"/><path d="M0 78 Q44 62 90 76 T160 72 V100 H0Z" fill="#a7b85c"/>'+[[24,58],[30,60],[118,50],[124,52],[130,54]].map(([x,y])=>`<path d="M${x} ${y-22} Q${x+4} ${y-10} ${x+3} ${y} H${x-3} Q${x-4} ${y-10} ${x} ${y-22}Z" fill="#2f5d34"/>`).join(''),
+  lat:'<path d="M0 66 Q40 54 80 64 T160 60 V100 H0Z" fill="#c9b36a"/><path d="M0 80 Q50 70 100 80 T160 78 V100 H0Z" fill="#9aae5a"/>'+[[30,62],[120,58]].map(([x,y])=>`<path d="M${x} ${y}V${y-16}" stroke="#6b4f2a" stroke-width="2.4"/><ellipse cx="${x}" cy="${y-19}" rx="15" ry="6" fill="#3f6b3a"/>`).join('')
+ }[r];
+ return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}${sun}${cl}${L}</svg>`;
+}
+const cardId=c=>pid(key(c[0]));let NEXTC=null;
+const album=k=>{const v=GS.ppl[k]?GS.ppl[k].list.reduce((s,e)=>s+pts(e),0):0;return {v,got:CARDS.filter(c=>v>0&&v>=c[1])}};
+const cardHtml=(c,ok,v,i=0)=>{const [n,km,em,r,fact]=c,[rn,rc]=REG[r];
+ return ok?`<button type="button" class="card" style="--rc:${rc};--i:${i}" aria-label="${esc(n)}: Karte umdrehen"><span class="in"><span class="fr">${scene(r)}<span class="cem">${em}</span><span class="cn"><b>${esc(n)}</b><small>km ${km} · ${rn}</small></span><span class="shine"></span></span><span class="bk"><b>${em} ${esc(n)}</b><span>${esc(fact)}</span><small>km ${km}</small></span></span></button>`
+ :`<div class="card lock${c===NEXTC?' next':''}" style="--rc:${rc};--i:${i}"><span class="in"><span class="fr"><span class="q">?</span><span class="cn"><b>${esc(n)}</b><small>noch ${fmt(Math.max(.1,km-v))} km</small></span></span></span></div>`};
+function renderAlbum(){
+ const k=myKey(),ppl=GS.ppl;
+ if(!k||!ppl[k]){setH('album',`<p class="empty">${k?'Mit deinem ersten Eintrag startet dein Album in Kumpfmühl.':'Trag oben deinen Namen ein, dann siehst du hier dein Album.'}</p>`);return}
+ const {v,got}=album(k),gs=new Set(got);NEXTC=CARDS.find(c=>!gs.has(c));
+ const others=Object.keys(ppl).filter(x=>x!==k).map(x=>[x,album(x).got.length]).sort((a,b)=>b[1]-a[1]);
+ setH('album',`<div class="ahead"><div><b>${got.length}</b> von ${CARDS.length} Karten gesammelt</div><div class="aprog"><i style="width:${got.length/CARDS.length*100}%"></i></div><div class="aoth">${others.map(([x,n])=>`<span>${headAv(x,22)}${esc(ppl[x].who)} ${n}</span>`).join('')}</div></div><div class="cards">${CARDS.map((c,i)=>cardHtml(c,gs.has(c),v,i)).join('')}</div><p class="note">Tipp auf eine Karte dreht sie um. Neue Karten gibt es, sobald deine eigenen Punkte-km den Ort erreichen.</p>`);
+ if(!loaded)return;
+ const sk='wk-album-'+k;let seen=null;try{seen=JSON.parse(LS.get(sk,'null'))}catch(e){}
+ const fresh=got.filter(c=>!(seen||[]).includes(cardId(c)));
+ LS.set(sk,JSON.stringify(got.map(cardId)));
+ if(fresh.length)pop(`<div class="newcards"><h2>${seen?'Neu freigeschaltet!':'Dein Sammelalbum ist da!'}</h2><p>${seen?`${fresh.length===1?'Eine neue Karte':fresh.length+' neue Karten'} für dein Album.`:`Für jeden Ort auf deiner Strecke nach Rom gibt es eine Karte. ${fresh.length===1?'Die erste hast du schon':`${fresh.length} hast du schon`}:`}</p><div class="cards pop">${fresh.slice(-6).map((c,i)=>cardHtml(c,true,0,i)).join('')}</div>${fresh.length>6?`<p class="note">… und ${fresh.length-6} weitere im Album.</p>`:''}<button class="go" data-close>Ins Album kleben</button></div>`,'cardpop',d=>{confetti(d.querySelector('h2'),60);d.querySelectorAll('.card').forEach((x,i)=>setTimeout(()=>x.classList.add('flip'),1400+i*350))});
+}
+document.addEventListener('click',e=>{const c=e.target.closest('button.card');if(c)c.classList.toggle('flip')});
 // ===== Spiel-Ebene: gemeinsamer Zustand, Fenster, Level =====
 let GS={lv:{}},loaded=false;
 const LS={get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
