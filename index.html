@@ -531,6 +531,12 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .duelf.flash{animation:flashb 1.2s}@keyframes flashb{30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c-or) 45%,transparent);border-radius:16px}}
 .ib.rev{animation:pulse2 1.6s ease-in-out infinite}
 .rvf{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.rvf .go{flex:1 1 240px}.ib.shr{min-height:48px;padding:0 18px;font-weight:700}
+.eav{position:relative;display:inline-block;line-height:0}.eav .esp{position:absolute;left:-7px;top:-5px;font-size:14px;font-style:normal;line-height:1;filter:drop-shadow(0 1px 1px rgb(0 0 0/.25))}
+.kwho{display:flex;align-items:center;gap:2px;margin-top:3px}.kwho small{margin-left:5px;color:var(--mute);font-size:12px}.kwho .hav .lvb{display:none}
+.ekr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.kudo{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px;font-size:15px;cursor:pointer;color:var(--ink);transition:transform .15s,background .2s;white-space:nowrap}
+.kudo b{font-size:13px}.kudo.on{background:color-mix(in srgb,#f59e0b 22%,var(--card));border-color:#f59e0b}.kudo:disabled{opacity:.45;cursor:default}.kudo:not(:disabled):active{transform:scale(.88)}
+.kudo.boom{animation:kboom .5s}@keyframes kboom{40%{transform:scale(1.35) rotate(-8deg)}}
 .bdnew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}.bdnew svg{width:80px;height:80px;animation:pop .7s}
 .pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}.pmsg.ok{color:var(--ink)}
 .kmbar{height:10px;max-width:260px;margin:8px auto 0;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-go),var(--c-or));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
@@ -734,7 +740,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
   <h2><span class="em" aria-hidden="true">📋</span>Letzte Einträge</h2>
   <ol id="log"><li class="empty">Noch nichts eingetragen.</li></ol>
   <button class="more" id="more" hidden>Mehr anzeigen</button>
-  <p class="note">Den Löschen-Knopf siehst du bei deinen eigenen Einträgen.</p>
+  <p class="note">Mit 👏 gibst du anderen ein High-Five für ihre Kilometer. Den Löschen-Knopf siehst du bei deinen eigenen Einträgen.</p>
   <h3 style="margin-top:22px">Wertung</h3>
   <p class="note" id="fxTxt" style="font-size:14px"></p>
   <div class="factor" id="fxEdit" hidden>
@@ -1229,13 +1235,13 @@ function render(){
  // Log
  const sorted=[...entries].sort((a,b)=>b.day.localeCompare(a.day)||(b.at||0)-(a.at||0));
  $('log').innerHTML=sorted.length?sorted.slice(0,shown).map(e=>{
-  const can=admin||(me&&e.by===me);
-  return `<li class="ent"><span class="dot" style="background:var(--${e.sport})" title="${SP[e.sport]}"></span>
-  <span><b>${esc(e.who)}</b> · ${fmt(e.km)} km ${SP[e.sport]}${e.note?` <span class="t">· ${esc(e.note)}</span>`:''}</span>
-  <span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span>
+  const can=admin||(me&&e.by===me),ek=key(e.who),K=kudosOf(e.id),mk=myKey(),mine=K.some(x=>x.k===mk),own=ek===mk;
+  return `<li class="ent"><span class="eav">${GS.ppl?.[ek]?headAv(ek,34):`<span class="dot" style="background:var(--${e.sport})"></span>`}<i class="esp" title="${SP[e.sport]}">${SPI[e.sport]}</i></span>
+  <span><b>${esc(e.who)}</b> · ${fmt(e.km)} km ${SP[e.sport]}${e.note?` <span class="t">· ${esc(e.note)}</span>`:''}${K.length?`<span class="kwho">${K.slice(0,6).map(x=>headAv(x.k,20)).join('')}<small>${K.length===1?esc(GS.ppl?.[K[0].k]?.who||K[0].who)+' feiert das':K.length+' feiern das'}</small></span>`:''}</span>
+  <span class="ekr"><button type="button" class="kudo${mine?' on':''}" data-kudo="${esc(e.id)}"${own||!mk||!GS.ppl?.[mk]||kudosErr?' disabled':''} aria-pressed="${mine}" title="${own?'Dein eigener Eintrag':'High-Five geben'}">👏${K.length?` <b>${K.length}</b>`:''}</button><span class="t">${dOf(e.day).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</span></span>
   ${can?`<button class="del" data-id="${esc(e.id)}" aria-label="Eintrag löschen">✕</button>`:'<span></span>'}</li>`}).join(''):'<li class="empty">Noch nichts eingetragen.</li>';
  $('more').hidden=sorted.length<=shown;
- ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();checkReview();renderAlbum();checkLevelUp();checkBadges();
+ ctx={ppl};renderHero();renderShop();renderBoss();renderPlay();renderVote();renderQuests();checkReview();renderAlbum();checkLevelUp();checkBadges();checkKudos();
  $('names').innerHTML=list.map(p=>`<option value="${esc(p.who)}">`).join('');
  $('fxTxt').textContent=`In der Punkte-Wertung, bei der Wochen-Challenge, im Shop und auf dem Weg nach Rom zählt 1 km Walking Pad als ${fmt(FX.run)} Punkt, 1 km Joggen als ${fmt(FX.jog)}, 1 km Rudern als ${fmt(FX.row)}, 1 km Fahrrad als ${fmt(FX.bike)} und 1 km Schwimmen als ${fmt(FX.swim)} Punkte. Die Faktoren gleichen grob aus, wie anstrengend ein Kilometer ist: Auf dem Rudergerät kommt man etwa doppelt so weit wie zu Fuß, mit dem Rad gut dreimal so weit, und 1 km Schwimmen ist ungefähr so anstrengend wie 4 km Laufen. Die Ranglisten für die einzelnen Sportarten zeigen echte Kilometer.${owner?'':' Den Faktor kann der Admin der Gruppe ändern.'}`;
  $('fxEdit').hidden=!owner||!db;
@@ -1729,6 +1735,18 @@ function questState(p){
  return {coins,done,today:evalD(today,D[today]),week:evalW(tw,W[tw])};
 }
 let qSeen=null,goalT=null,goalLocal={};
+// ===== High-Fives =====
+let kudos={},kudosErr=null;
+const kudosOf=id=>Object.values(kudos).filter(x=>x&&x.e===id&&typeof x.who==='string').map(x=>({k:key(x.who),who:x.who,at:x.at||0})).filter((x,i,a)=>a.findIndex(y=>y.k===x.k)===i);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-kudo]');if(!b||!db||b.disabled)return;const k=myKey(),p=GS.ppl?.[k];if(!p)return;
+ const id=b.dataset.kudo+'_'+pid(k),had=!!kudos[id];b.disabled=true;
+ try{if(had)await db.doc('kudos/'+id).delete();else{const d={e:b.dataset.kudo,who:p.who,at:Date.now()};if(me)d.by=me;await db.doc('kudos/'+id).set(d);sfx('pop');b.classList.add('boom')}}
+ catch(err){kudosErr=err;toast('🔒 '+permMsg(err))}b.disabled=false});
+// neue High-Fives auf meine Einträge melden
+function checkKudos(){const k=myKey();if(!loaded||!k||kudosErr)return;const sk='wk-kd-'+k,last=+LS.get(sk,0),mineIds=new Set(entries.filter(e=>key(e.who)===k).map(e=>e.id));
+ const nw=Object.values(kudos).filter(x=>x&&mineIds.has(x.e)&&key(x.who||'')!==k&&(x.at||0)>last);
+ const mx=Math.max(last,...Object.values(kudos).filter(x=>x&&mineIds.has(x.e)).map(x=>x.at||0));LS.set(sk,mx);
+ if(last&&nw.length){const names=[...new Set(nw.map(x=>x.who))];toast(`👏 ${names.slice(0,3).join(', ')}${names.length>3?' und andere':''} ${names.length===1?'feiert':'feiern'} deine Kilometer!`);sfx('coin')}}
 // Persönliches Wochenziel (km, alle Sportarten), gespeichert im Profil
 const goalOf=k=>{const g=goalLocal[k]??profiles[k]?.goal;return Number.isFinite(g)&&g>=5&&g<=500?g:null};
 function goalBox(k){
@@ -1986,6 +2004,7 @@ render();
   profiles=m;render();
  },()=>{});
  db.collection('spins').onSnapshot(s=>{spins=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));spinErr=null;render()},err=>{spinErr=err||'permission';render()});
+ db.collection('kudos').onSnapshot(s=>{kudos=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));kudosErr=null;render()},err=>{kudosErr=err||'permission';render()});
  db.collection('votes').onSnapshot(s=>{votes=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));voteErr=null;render()},err=>{voteErr=err||'permission';render()});
  db.collection('bets').onSnapshot(s=>{bets=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));betErr=null;render()},err=>{betErr=err||'permission';render()});
  db.collection('entries').onSnapshot(s=>{

@@ -69,6 +69,18 @@ service cloud.firestore {
       }
 
       // Abstimmung über das nächste Ziel nach Rom. Pro Person und Monat ein Dokument "<YYYY-MM>_<person>".
+      // NEU: High-Fives auf Einträge. ID = <Eintrag-ID>_<Person>, zurücknehmen erlaubt
+      match /kudos/{kId} {
+        allow read: if codeOk(code);
+        allow create: if codeOk(code) && small() && kId.size() <= 220
+          && kId.matches('[A-Za-z0-9-]+_[a-z0-9_]+')
+          && d().e is string && d().e.size() <= 60 && kId.matches(d().e + '_.*')
+          && nameOk(d().who)
+          && optStr('by', 40) && optNum('at');
+        allow update: if false;
+        allow delete: if codeOk(code);
+      }
+
       match /votes/{voteId} {
         allow read: if codeOk(code);
         allow create, update: if codeOk(code) && small()
