@@ -619,7 +619,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
  </div><div class="hero" id="hero"></div></div>
  <div class="deco" id="deco" aria-hidden="true"></div><svg class="waves" viewBox="0 0 2400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q150 10 300 40 T600 40 T900 40 T1200 40 T1500 40 T1800 40 T2100 40 T2400 40 V70 H0Z" fill="rgb(255 255 255/.14)"/></svg><svg class="waves b" viewBox="0 0 2400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 Q100 34 200 52 T400 52 T600 52 T800 52 T1000 52 T1200 52 T1400 52 T1600 52 T1800 52 T2000 52 T2200 52 T2400 52 V70 H0Z" fill="rgb(255 255 255/.2)"/></svg>
 </header>
-<div class="gate" id="gate" hidden><form id="gateF"><h2>🏃 Wettlauf Kumpfmühl</h2><p>Gib den Gruppen-Code ein, den du bekommen hast. Am einfachsten öffnest du den Link, den man dir geschickt hat.</p><label for="gateC">Gruppen-Code</label><input type="text" id="gateC" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kumpf-…" required minlength="10"><button class="go" type="submit">Los geht's</button></form></div>
+<div class="gate" id="gate" hidden><form id="gateF"><h2>🏃 Wettlauf Kumpfmühl</h2><p>Füg den Link ein, den du bekommen hast, oder tipp den Gruppen-Code ein. Am einfachsten öffnest du direkt den Link.</p><label for="gateC">Gruppen-Code</label><input type="text" id="gateC" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kumpf-…" required minlength="10"><button class="go" type="submit">Los geht's</button></form></div>
 <main>
  <nav class="snav full" id="snav" aria-label="Bereiche"></nav>
  <section class="s-in" id="sec-in" data-nav="✏️ Eintragen">
@@ -2001,7 +2001,7 @@ function groupCode(){
  let c=null;try{c=localStorage.getItem('wk-group')}catch(x){}
  if(c&&okC(c)){history.replaceState(null,'','#'+c);return Promise.resolve(c)}
  return new Promise(res=>{$('gate').hidden=false;$('gateC').focus();$('msg').textContent='Gruppen-Code fehlt.';
-  $('gateF').onsubmit=e=>{e.preventDefault();const v=$('gateC').value.trim().toLowerCase();if(!okC(v)){$('gateC').setCustomValidity('Der Code hat mindestens 10 Zeichen: Buchstaben, Ziffern, Bindestriche.');$('gateC').reportValidity();return}
+  $('gateF').onsubmit=e=>{e.preventDefault();let v=$('gateC').value.trim().toLowerCase();if(v.includes('#'))v=decodeURIComponent(v.split('#').pop());v=v.replace(/!admin$/,'').trim();if(!okC(v)){$('gateC').setCustomValidity('Der Code hat mindestens 10 Zeichen: Buchstaben, Ziffern, Bindestriche.');$('gateC').reportValidity();return}
    try{localStorage.setItem('wk-group',v)}catch(x){}history.replaceState(null,'','#'+v);$('gate').hidden=true;$('msg').textContent='Verbinde …';res(v)};
   $('gateC').oninput=()=>$('gateC').setCustomValidity('')});
 }
