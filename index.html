@@ -470,6 +470,16 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 
 /* ===== Aufgaben ===== */
 .s-quest{--sc:#10b981;--d:2}
+.plt{margin:26px 0 4px;font-size:20px}#plans>.note{margin:0 0 12px}
+.plact{padding:14px;border-radius:20px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c-go,#22c55e) 18%,var(--card)),color-mix(in srgb,var(--c-bl,#3b82f6) 14%,var(--card)));border:2px solid color-mix(in srgb,var(--c-go,#22c55e) 45%,transparent)}
+.plh{display:flex;align-items:center;gap:10px}.plh>span:first-child{font-size:34px}.plh div{flex:1;min-width:0}.plh small{display:block;color:var(--mute);font-weight:700;font-size:12px}.plh b{font-size:18px}.plc{font-weight:800;display:flex;align-items:center;gap:4px}.plc svg{width:18px;height:18px}
+.pldots{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 6px}.pldots i{flex:1 0 14px;max-width:60px;height:12px;border-radius:99px;background:color-mix(in srgb,var(--mute) 22%,transparent)}.pldots i.ok{background:var(--c-go,#22c55e)}.pldots i.no{background:#ef4444}.pldots i.now{background:repeating-linear-gradient(45deg,var(--c-or,#fb923c) 0 5px,color-mix(in srgb,var(--c-or,#fb923c) 55%,transparent) 5px 10px);animation:plnow 1.2s linear infinite;background-size:200% 100%}@keyframes plnow{to{background-position:-28px 0}}
+.plnow{margin:4px 0 8px;font-size:14px}.plq{background:none;border:none;color:var(--mute);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}@media(max-width:420px){.plgrid{grid-template-columns:1fr 1fr}.plc2{padding:10px}}.plf .ib:disabled{opacity:.4;cursor:not-allowed}
+.plc2{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.plc2.pdone{border-color:var(--c-go,#22c55e);background:color-mix(in srgb,var(--c-go,#22c55e) 8%,var(--card))}
+.pli{font-size:28px}.plc2 b{font-size:15px}.plc2 small{color:var(--mute);font-size:12px;line-height:1.35;flex:1}
+.plf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;font-weight:800}.plf>span:first-child{display:flex;align-items:center;gap:3px;flex:none}.plf svg{width:16px;height:16px;flex:none}.plf .ib{padding:6px 10px;font-size:13px;min-height:0}
+.plok{color:var(--c-go,#16a34a);font-size:13px}.plrun{font-size:12px;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--c-or,#fb923c) 22%,transparent)}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
 .qbox.qg{--qc:#10b981;text-align:center;display:flex;flex-direction:column;gap:6px}.qg .qh{text-align:left}
 .gring{position:relative;width:150px;margin:6px auto 0;color:var(--ink)}.gring svg{width:100%;display:block}.gring>div{position:absolute;inset:0;display:grid;place-content:center}
@@ -714,6 +724,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
  <section class="full s-quest" id="sec-quest" data-nav="🎯 Aufgaben">
   <h2><span class="em" aria-hidden="true">🎯</span>Aufgaben</h2>
   <div id="quests"></div>
+  <div id="plans"></div>
  </section>
 
  <section class="full s-boss" id="sec-boss" data-nav="👾 Boss">
@@ -1092,7 +1103,7 @@ const titleOf=k=>IT[eqOf(k)?.title]?.n||'Neuling';
 function wallet(k){
  const p=ctx?.ppl[k],prof=profiles[k];
  const bossWon=GS.boss?.won[k]||[];
- const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc+(GS.tm?.c?.[k]||0);
+ const qc=(GS.qs?.[k]?.coins||0)+(GS.ppl?.[k]?quizCoins(k)+planCoins(k):0),earned=(p?Math.floor(p.list.reduce((s,e)=>s+pts(e),0))+50*(p.wins||0)+25*(p.ups||0):0)+BOSS_COINS*bossWon.length+qc+(GS.tm?.c?.[k]||0);
  const S=GS.sp?.[k],Bt=GS.bt?.[k]||{net:0,res:0},spinC=S?.coins||0,spinI=S?.items||new Set();
  const bought=(prof?.owned||[]).filter(i=>IT[i]&&!spinI.has(i)),owned=new Set([...bought,...spinI]);
  const spent=bought.reduce((s,i)=>s+IT[i].p,0);
@@ -1102,7 +1113,7 @@ function renderShop(){
  const k=key($('who').value||''),cat=val('cat');
  if(!k){$('meBox').innerHTML=`${av(null,200)}<p>Trag oben bei „Dein Name“ ein, wer du bist. Dann siehst du hier deine Münzen und kannst einkaufen.</p>`;$('items').innerHTML='';return}
  const w=wallet(k),nm=esc(ctx?.ppl[k]?.who||$('who').value.trim());
- $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''}${w.spinC?` · Glücksrad +${fmt(w.spinC)}`:''}${w.qc?` · Aufgaben und Quiz +${fmt(w.qc)}`:''}${GS.tm?.c?.[k]?` · Team-Woche +${fmt(GS.tm.c[k])}`:''}${w.betNet?` · Duelle ${w.betNet>0?'+':''}${fmt(w.betNet)}`:''} · ${fmt(w.spent)} ausgegeben${w.reserved?` · ${fmt(w.reserved)} als Einsatz reserviert`:''}</p>`+xpBox(k);
+ $('meBox').innerHTML=`<div class="meav" data-st="${esc(k)}" title="Deine Statistik">${av(w.eq,200)}</div><div class="who">${nm}</div><div class="ttl">${esc(IT[w.eq.title]?.n||'')}</div><div class="coins">${COIN}${fmt(w.coins)} <small>Münzen</small></div><p>${fmt(w.pts)} aus Punkten · ${w.wins}× Wochensieg (je 50) · ${w.ups}× größte Steigerung (je 25)${w.bossWon.length?` · ${w.bossWon.length}× Boss besiegt (je ${BOSS_COINS})`:''}${w.spinC?` · Glücksrad +${fmt(w.spinC)}`:''}${w.qc?` · Aufgaben, Quiz und Programme +${fmt(w.qc)}`:''}${GS.tm?.c?.[k]?` · Team-Woche +${fmt(GS.tm.c[k])}`:''}${w.betNet?` · Duelle ${w.betNet>0?'+':''}${fmt(w.betNet)}`:''} · ${fmt(w.spent)} ausgegeben${w.reserved?` · ${fmt(w.reserved)} als Einsatz reserviert`:''}</p>`+xpBox(k);
  document.querySelectorAll('#cats label').forEach(l=>{const c=l.htmlFor.slice(2);l.classList.toggle('hasnew',ITEMS.some(i=>i.cat===c&&isNew(i)&&!w.owned.has(i.id)))});
  $('items').innerHTML=ITEMS.filter(i=>i.cat===cat).map(i=>{
   const ok=reqOk(i.req,w),has=i.p===0?ok:w.owned.has(i.id),on=w.eq[cat]===i.id;
@@ -1118,7 +1129,7 @@ function renderShop(){
 async function saveProf(k,mut){
  if(!db)return;
  const cur=profiles[k]||{name:ctx?.ppl[k]?.who||$('who').value.trim(),owned:[],eq:{}};
- const next={name:cur.name,owned:[...(cur.owned||[])],eq:{...(cur.eq||{})}};if(Number.isFinite(cur.goal))next.goal=cur.goal;if(cur.quiz&&typeof cur.quiz==='object')next.quiz={...cur.quiz};
+ const next={name:cur.name,owned:[...(cur.owned||[])],eq:{...(cur.eq||{})}};if(Number.isFinite(cur.goal))next.goal=cur.goal;if(cur.quiz&&typeof cur.quiz==='object')next.quiz={...cur.quiz};if(cur.plans&&typeof cur.plans==='object')next.plans={...cur.plans};
  mut(next);if(me)next.by=me;next.at=Date.now();
  try{await db.doc('profiles/'+pid(k)).set(next);try{localStorage.setItem('wk-name',$('who').value.trim())}catch(x){}}
  catch(err){$('shopMsg').textContent='Speichern ging nicht: '+(err.message||err)}
@@ -1221,6 +1232,7 @@ function coachTips(k){
  const t=ymd(new Date()),W=wk(t),wv=Object.keys(GS.ppl).map(x=>[x,weekVal(x,W,'pts')]).sort((a,b)=>b[1]-a[1]),i=wv.findIndex(x=>x[0]===k);
  if(wv.length>1){if(i===0&&wv[0][1]>0)T.push(`Du führst die Woche an! 👑 ${fmt(wv[0][1]-wv[1][1])} Punkte Vorsprung.`);else if(i>0){const d=wv[i-1][1]-wv[i][1];T.push(`${esc(GS.ppl[wv[i-1][0]].who)} ist diese Woche ${fmt(d)} Punkte vor dir. Da geht was! 🏃`)}}
  const q=(p.qs?.today||[]).filter(x=>!x.ok).sort((a,b)=>b.v/b.t-a.v/a.t)[0];if(q)T.push(`Heutige Aufgabe: ${q.q.i} ${esc(q.q.n)} (${fmt(q.v)} / ${fmt(q.t)}).`);
+ {const A=plansOf(k).find(x=>x.active),st=A&&(A.steps.find(z=>z.now)||A.steps.find(z=>!z.ok));if(st&&!st.ok)T.push(`${A.P.i} ${esc(A.P.n)}: ${esc(st.t)}, gerade ${fmt(Math.min(st.v,st.tt))} / ${fmt(st.tt)}.`)}
  const g=goalOf(k);if(g){const v=weekVal(k,W,'pts');T.push(v>=g?'Wochenziel geschafft! 🏁 Alles ab jetzt ist Bonus.':`Noch ${fmt(g-v)} Punkte bis zu deinem Wochenziel.`)}
  const pet=wallet(k).eq.pet;if(pet&&pet!=='p-0'){const st=petStage(k);if(st<5)T.push(`Noch ${fmt(PET_ST[st]-petKm(k))} km, dann wächst ${esc(IT[pet]?.n||'dein Haustier')}! 🌱`)}
  const B=GS.boss?.cur;if(B&&!B.def&&B.hp>B.dmg)T.push(`Der Boss hat noch ${Math.ceil(B.hp-B.dmg)} Lebenspunkte. Jeder Punkt von dir trifft! 👾`);
@@ -1916,7 +1928,39 @@ function goalBox(k){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;const k=myKey();if(!GS.ppl?.[k])return;const n=Math.max(5,Math.min(500,+b.dataset.goal));
  goalLocal[k]=n;sfx('tick');renderQuests();clearTimeout(goalT);goalT=setTimeout(()=>saveProf(k,p=>{p.goal=n}),700)});
-function renderQuests(){
+// ===== Programme: mehrtägige Trainingspläne mit Belohnung =====
+const PLANS={
+ start:{n:'Sanfter Start',i:'🌱',c:30,d:'2 Wochen: jede Woche an 3 Tagen mindestens 2 km.',st:[0,7].map((o,j)=>({o,l:7,t:'Woche '+(j+1)+': 3 Tage mit 2 km',f:D=>[Object.values(D).filter(x=>x.km>=2).length,3]}))},
+ s7:{n:'7 Tage am Stück',i:'🔥',c:40,d:'Eine Woche lang jeden Tag mindestens 1 km.',st:[...Array(7)].map((_,o)=>({o,l:1,t:'Tag '+(o+1)+': 1 km',f:D=>[Object.values(D).reduce((a,x)=>a+x.km,0),1]}))},
+ mara:{n:'Marathon-Woche',i:'🏅',c:60,d:'42,2 km in 7 Tagen, egal mit welchem Sport.',st:[{o:0,l:7,t:'42,2 km in 7 Tagen',f:D=>[Object.values(D).reduce((a,x)=>a+x.km,0),42.2]}]},
+ tri:{n:'Allrounder',i:'🔀',c:70,d:'3 Wochen: jede Woche drei verschiedene Sportarten.',st:[0,7,14].map((o,j)=>({o,l:7,t:'Woche '+(j+1)+': 3 Sportarten',f:D=>[new Set(Object.values(D).flatMap(x=>[...x.sp])).size,3]}))},
+ up:{n:'Steigerungs-Plan',i:'📈',c:80,d:'4 Wochen mit 10, 12, 14 und 16 km.',st:[10,12,14,16].map((t,j)=>({o:j*7,l:7,t:'Woche '+(j+1)+': '+t+' km',f:D=>[Object.values(D).reduce((a,x)=>a+x.km,0),t]}))},
+ s30:{n:'30-Tage-Serie',i:'🌟',c:150,d:'30 Tage lang jeden Tag mindestens 1 km. Die Königsdisziplin.',st:[...Array(30)].map((_,o)=>({o,l:1,t:'Tag '+(o+1),f:D=>[Object.values(D).reduce((a,x)=>a+x.km,0),1]}))}
+};
+function planState(k,id,start){
+ const P=PLANS[id],list=GS.ppl?.[k]?.list||[],t=ymd(new Date()),byDay={};
+ for(const e of list){if(e.day<start)continue;const x=byDay[e.day]||(byDay[e.day]={km:0,sp:new Set()});x.km+=e.km;x.sp.add(e.sport)}
+ const steps=P.st.map(s=>{const a=addD(start,s.o),b=addD(a,s.l),D=Object.fromEntries(Object.entries(byDay).filter(([d])=>d>=a&&d<b)),[v,tt]=s.f(D);return {...s,a,b,v,tt,ok:v>=tt-1e-9,past:t>=b,now:t>=a&&t<b}});
+ const done=steps.every(x=>x.ok),failed=!done&&steps.some(x=>x.past&&!x.ok);
+ return {P,id,start,steps,done,failed,active:!done&&!failed,end:addD(start,Math.max(...P.st.map(s=>s.o+s.l)))};
+}
+const plansOf=k=>Object.entries(profiles[k]?.plans||{}).filter(([id])=>PLANS[id]).map(([id,st])=>planState(k,id,st));
+const planCoins=k=>plansOf(k).filter(x=>x.done).reduce((a,x)=>a+x.P.c,0);
+function renderPlans(){
+ const el=$('plans');if(!el)return;const k=myKey(),can=k&&GS.ppl?.[k],L=k?plansOf(k):[],act=L.find(x=>x.active),by=Object.fromEntries(L.map(x=>[x.id,x]));
+ const dots=x=>`<div class="pldots">${x.steps.map(s=>`<i class="${s.ok?'ok':s.past?'no':s.now?'now':''}" title="${esc(s.t)}: ${fmt(Math.min(s.v,s.tt))} / ${fmt(s.tt)}"></i>`).join('')}</div>`;
+ const head=act?(()=>{const s=act.steps.find(z=>z.now)||act.steps.find(z=>!z.ok);const left=Math.max(0,Math.round((dOf(act.end)-dOf(ymd(new Date())))/864e5));return `<div class="plact"><div class="plh"><span>${act.P.i}</span><div><small>Dein Programm · noch ${left} ${left===1?'Tag':'Tage'}</small><b>${act.P.n}</b></div><span class="plc">${COIN}${act.P.c}</span></div>${dots(act)}${s?`<p class="plnow">Jetzt: <b>${esc(s.t)}</b> · ${fmt(Math.min(s.v,s.tt))} / ${fmt(s.tt)}${s.ok?' ✅':''}</p>`:''}<button type="button" class="plq" data-plq="${act.id}">Programm abbrechen</button></div>`})():'';
+ el.innerHTML=`<h3 class="plt">🗓️ Programme</h3><p class="note">Ein Programm läuft über mehrere Tage oder Wochen. Wer es schafft, bekommt eine dicke Belohnung. Es läuft immer nur eins gleichzeitig.</p>${head}<div class="plgrid">${Object.entries(PLANS).map(([id,P])=>{const x=by[id],st=x?.done?'<span class="plok">✅ Geschafft</span>':x?.active?'<span class="plrun">läuft</span>':`<button type="button" class="ib buy" data-plan="${id}"${!can||act?' disabled':''}>${x?.failed?'Nochmal':'Starten'}</button>`;
+  return `<div class="plc2${x?.done?' pdone':''}"><span class="pli">${P.i}</span><b>${P.n}</b><small>${P.d}</small><div class="plf"><span>${COIN}${P.c}</span>${st}</div></div>`}).join('')}</div>${!can?'<p class="note">Mit deinem ersten Eintrag kannst du ein Programm starten.</p>':''}`;
+ // Feier für frisch geschaffte Programme (einmal pro Gerät)
+ if(k&&loaded){const sk='wk-pl-'+k,old=LS.get(sk,null),now=L.filter(x=>x.done).map(x=>x.id);LS.set(sk,JSON.stringify(now));if(old!==null){let pv=[];try{pv=JSON.parse(old)}catch(e){}const nw=now.filter(i=>!pv.includes(i));if(nw.length){const P=PLANS[nw[0]];sfx('tada');pop(`<div class="lvup"><div class="burst" aria-hidden="true">${'<i></i>'.repeat(12)}</div><div class="bdnew"><span style="font-size:64px">${P.i}</span></div><h2 style="font-size:26px">Programm geschafft!</h2><p><b>${P.n}</b> ist durch. Dafür gibt es <b>${P.c} Münzen</b>.</p><button class="go" data-close>Yes!</button></div>`,'',d=>confetti(d,60))}}}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plan],[data-plq]');if(!b)return;const k=myKey();if(!k||!GS.ppl?.[k])return;
+ if(b.dataset.plq){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Wirklich abbrechen?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Programm abbrechen'}},3000);return}
+  saveProf(k,p=>{delete (p.plans||{})[b.dataset.plq]});toast('Programm abgebrochen');return}
+ const id=b.dataset.plan;if(plansOf(k).some(x=>x.active)||plansOf(k).some(x=>x.id===id&&x.done))return;b.disabled=true;
+ saveProf(k,p=>{p.plans={...(p.plans||{}),[id]:ymd(new Date())}});sfx('level');confetti(b,30);toast(`${PLANS[id].i} ${PLANS[id].n} gestartet. Viel Erfolg!`)});
+function renderQuests(){renderPlans();
  const el=$('quests');if(!el)return;const k=myKey(),Q=GS.qs?.[k];
  const fresh=x=>({today:dayQs(ymd(new Date())).map(id=>({id,q:QD[id],v:0,t:+QD[id].g({km:0,by:{},sp:new Set()})[1],ok:false})),week:weekQs(wk(ymd(new Date()))).map(id=>({id,q:QW[id],v:0,t:+QW[id].g({days:0,pts:0,sp:new Set(),maxDay:0,prev:0})[1],ok:false}))});
  const S=Q||fresh();
@@ -2151,7 +2195,7 @@ function welcome(force){
 document.addEventListener('submit',e=>{if(e.target.id!=='welF')return;e.preventDefault();const n=$('welName').value.trim();if(!n)return;$('who').value=n;try{localStorage.setItem('wk-name',n)}catch(x){}$('who').dispatchEvent(new Event('input',{bubbles:true}));e.target.closest('dialog').close();sfx('tada');confetti($('hero'),50);toast(`Hallo ${n}! 👋`)});
 document.addEventListener('click',async e=>{if(e.target.id!=='instBtn'||!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(x){}instEvt=null;e.target.closest('.winst')?.remove()});
 // Neuigkeiten für bekannte Mitspieler (einmal pro Gerät und Version)
-const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustiere wachsen','Dein Haustier wird mit deinen Kilometern größer, in 5 Stufen. Und es freut sich, wenn du aktiv bist.'],['❓','Album-Quiz','Zu jeder Albumkarte gibt es eine Frage. Richtig geraten bringt 15 Münzen.'],['🤝','Team-Woche','Jeden Montag werdet ihr in zwei Teams gelost. Das bessere Team bekommt Münzen.'],['🔮','Ankunfts-Prognose','Auf der Karte siehst du, wann du bei deinem Tempo in Rom bist.'],['✎','Einträge bearbeiten','Vertippt? Eigene Einträge lassen sich jetzt ändern.'],['⏰','Erinnerung','Unter dem Eintragen-Formular: tägliche Erinnerung in deinen Kalender.'],['💬','Tipps vom Avatar','Deine Figur gibt dir kleine Tipps. Tipp auf die Sprechblase für den nächsten. Und: Haustier antippen zum Streicheln!'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
+const NEWS_V='2026-12-22',NEWS=[['🎯','Aufgaben','Jeden Tag drei und jede Woche drei Aufgaben, die Münzen bringen.'],['🏁','Wochenziel','Setz dir ein eigenes Ziel und füll deinen Ring.'],['👏','High-Fives','Feier die Kilometer der anderen in den Einträgen.'],['🗳️','Abstimmung','Kurz vor Rom stimmt ihr ab, wohin es danach geht.'],['🏅','11 neue Abzeichen','Für Rad, Schwimmen, Serien, Aufgaben und mehr.'],['🖼️','Rückblick als Bild','Den Wochen-Rückblick in die WhatsApp-Gruppe schicken.'],['🐹','Haustiere wachsen','Dein Haustier wird mit deinen Kilometern größer, in 5 Stufen. Und es freut sich, wenn du aktiv bist.'],['❓','Album-Quiz','Zu jeder Albumkarte gibt es eine Frage. Richtig geraten bringt 15 Münzen.'],['🤝','Team-Woche','Jeden Montag werdet ihr in zwei Teams gelost. Das bessere Team bekommt Münzen.'],['🔮','Ankunfts-Prognose','Auf der Karte siehst du, wann du bei deinem Tempo in Rom bist.'],['✎','Einträge bearbeiten','Vertippt? Eigene Einträge lassen sich jetzt ändern.'],['⏰','Erinnerung','Unter dem Eintragen-Formular: tägliche Erinnerung in deinen Kalender.'],['💬','Tipps vom Avatar','Deine Figur gibt dir kleine Tipps. Tipp auf die Sprechblase für den nächsten. Und: Haustier antippen zum Streicheln!'],['🗓️','Programme','Mehrtägige Pläne wie die Marathon-Woche oder die 30-Tage-Serie, mit bis zu 150 Münzen Belohnung.'],['🔁','Revanche','Ein verlorenes Duell mit einem Tipp neu starten.']];
 function news(){if(!loaded||!myKey()||LS.get('wk-news')===NEWS_V)return;const first=!LS.get('wk-welcome')&&!LS.get('wk-news');LS.set('wk-news',NEWS_V);if(first&&!GS.ppl?.[myKey()])return;
  pop(`<div class="news"><h2>Neu in der App ✨</h2><p class="note">Über Nacht ist einiges dazugekommen:</p><ul>${NEWS.map(([e,t,d],i)=>`<li style="--i:${i}"><span>${e}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ul><button class="go" data-close data-go2="sec-quest">Zu den Aufgaben</button></div>`,'news')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(!b)return;setTimeout(()=>$(b.dataset.go2)?.scrollIntoView({behavior:calm.matches?'auto':'smooth'}),300)});
@@ -2218,7 +2262,7 @@ render();
  db=d;
  db.doc('settings/main').onSnapshot(s=>{const d=s.exists?s.data():{},ok=v=>Number(v)>0&&Number(v)<=10;FX={run:1,jog:ok(d.jogFactor)?Number(d.jogFactor):DEF.jog,row:ok(d.rowFactor)?Number(d.rowFactor):DEF.row,bike:ok(d.bikeFactor)?Number(d.bikeFactor):DEF.bike,swim:ok(d.swimFactor)?Number(d.swimFactor):DEF.swim};render()},()=>{});
  db.collection('profiles').onSnapshot(s=>{
-  const m={};for(const x of s.docs){const d=x.data();if(typeof d.name==='string'&&d.name.trim())m[key(d.name)]={...(Number.isFinite(d.goal)?{goal:d.goal}:{}),...(d.quiz&&typeof d.quiz==='object'&&!Array.isArray(d.quiz)?{quiz:d.quiz}:{}),name:d.name,owned:Array.isArray(d.owned)?d.owned.filter(i=>typeof i==='string'):[],eq:d.eq&&typeof d.eq==='object'?Object.fromEntries(Object.entries(d.eq).filter(([c,i])=>IT[i]&&IT[i].cat===c)):{}}}
+  const m={};for(const x of s.docs){const d=x.data();if(typeof d.name==='string'&&d.name.trim())m[key(d.name)]={...(Number.isFinite(d.goal)?{goal:d.goal}:{}),...(d.quiz&&typeof d.quiz==='object'&&!Array.isArray(d.quiz)?{quiz:d.quiz}:{}),...(d.plans&&typeof d.plans==='object'&&!Array.isArray(d.plans)?{plans:Object.fromEntries(Object.entries(d.plans).filter(([a,b])=>typeof b==='string'&&/^\d{4}-\d\d-\d\d$/.test(b)))}:{}),name:d.name,owned:Array.isArray(d.owned)?d.owned.filter(i=>typeof i==='string'):[],eq:d.eq&&typeof d.eq==='object'?Object.fromEntries(Object.entries(d.eq).filter(([c,i])=>IT[i]&&IT[i].cat===c)):{}}}
   profiles=m;render();
  },()=>{});
  db.collection('spins').onSnapshot(s=>{spins=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));spinErr=null;render()},err=>{spinErr=err||'permission';render()});
