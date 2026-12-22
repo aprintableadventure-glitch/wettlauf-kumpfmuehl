@@ -99,6 +99,8 @@ ol,ul{list-style:none;margin:0;padding:0}
 /* Abzeichen */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .bd{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+#badges:not(.ball) .bd:nth-of-type(n+9){display:none}.ballb{grid-column:1/-1;justify-self:center}
+@media(max-width:560px){.badges{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bd{padding:8px 4px}.bd svg{width:36px;height:36px}.bd b{font-size:12px;overflow-wrap:anywhere;hyphens:auto}.bd span{font-size:11px}.bd .got{font-size:11px}}
 .bd svg{width:44px;height:44px}
 .bd b{display:block;font-size:15px;margin-top:4px}
 .bd span{display:block;font-size:13px;color:var(--mute)}
@@ -135,6 +137,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .it{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .it.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+@media(max-width:560px){.items{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.it{padding:6px 4px;border-radius:10px}.it>svg{width:100%;max-width:84px;height:auto}.it b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}.it span{font-size:11px}.it .ib{font-size:12px;padding:6px 4px;width:100%}}
 .it b{font-size:15px}
 .it span{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:3px;justify-content:center;flex-wrap:wrap}
 .it span svg{width:13px;height:13px}
@@ -474,6 +477,7 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .h2r{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:8px}.h2r b{font-size:15px;text-align:center;white-space:nowrap}.h2r b.win{color:#16a34a}.h2r b.win::after{content:' 👑';font-size:11px}.h2r small{grid-column:1/-1;text-align:center;color:var(--mute);font-size:12px;margin-top:-6px}
 .h2b{display:flex;justify-content:center;height:10px}.h2b i{display:block;height:100%;background:#22c55e;border-radius:99px 0 0 99px;margin-left:auto}.h2b i.o{background:#8b5cf6;border-radius:0 99px 99px 0;margin-left:0;margin-right:auto}.h2d{margin:0;text-align:center}
 .rnd{display:block;margin:6px auto 10px}.spin1{animation:spin1 .6s ease}@keyframes spin1{50%{transform:rotateY(180deg) scale(.9)}}
+.wdet{margin-top:20px;border-radius:14px;background:color-mix(in srgb,var(--c-bl,#3b82f6) 6%,var(--card));padding:10px 14px}.wdet summary{font-weight:800;cursor:pointer}
 .plt{margin:26px 0 4px;font-size:20px}#plans>.note{margin:0 0 12px}
 .plact{padding:14px;border-radius:20px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c-go,#22c55e) 18%,var(--card)),color-mix(in srgb,var(--c-bl,#3b82f6) 14%,var(--card)));border:2px solid color-mix(in srgb,var(--c-go,#22c55e) 45%,transparent)}
 .plh{display:flex;align-items:center;gap:10px}.plh>span:first-child{font-size:34px}.plh div{flex:1;min-width:0}.plh small{display:block;color:var(--mute);font-weight:700;font-size:12px}.plh b{font-size:18px}.plc{font-weight:800;display:flex;align-items:center;gap:4px}.plc svg{width:18px;height:18px}
@@ -557,12 +561,12 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .kudo{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px;font-size:15px;cursor:pointer;color:var(--ink);transition:transform .15s,background .2s;white-space:nowrap}
 .kudo b{font-size:13px}.kudo.on{background:color-mix(in srgb,#f59e0b 22%,var(--card));border-color:#f59e0b}.kudo:disabled{opacity:.45;cursor:default}.kudo:not(:disabled):active{transform:scale(.88)}
 .kudo.boom{animation:kboom .5s}@keyframes kboom{40%{transform:scale(1.35) rotate(-8deg)}}
-.welpop .wel{padding:4px 4px 8px}
+.welpop .wel{padding:22px 18px 12px}.welpop .welhead h2{font-size:24px;line-height:1.2;padding:0 30px}
 .welhead{text-align:center}.welppl{display:flex;justify-content:center;margin:4px 0 8px}.welppl span{margin:0 -8px;border-radius:50%;box-shadow:0 0 0 3px var(--card);line-height:0;animation:vin .5s backwards;animation-delay:calc(var(--i)*90ms)}
 .welhead h2{margin:6px 0;display:block}.welhead h2::after{display:none}.welpop .welppl{margin-top:18px}.welhead p{margin:0 auto;max-width:520px;color:var(--mute)}
 .welst{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}.welst li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c-bl) 8%,var(--card))}
 .welst span{font-size:26px}.welst b{display:block}.welst small{color:var(--mute)}
-.welf label{font-weight:700;display:block;margin-bottom:6px}.welf div{display:flex;gap:8px}.welf input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.welf .go{width:auto;padding:0 18px}
+.welf label{font-weight:700;display:block;margin-bottom:6px}.welf div{display:flex;gap:8px}.welf input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.welf .go{width:auto;padding:0 16px;flex:none}
 .winst{margin-top:14px;padding:12px;border-radius:14px;border:1px dashed var(--line);font-size:14px}.winst p{margin:6px 0 0}.winst .ib{margin-top:8px}
 .psup svg{width:150px;height:auto;margin:0 auto;display:block;animation:pop .7s}
 .fw{transform-box:fill-box;transform-origin:center;animation:fw 2.1s ease-out infinite}@keyframes fw{0%{opacity:0;transform:scale(.3)}25%{opacity:1}70%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
@@ -810,7 +814,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
   <ol id="log"><li class="empty">Noch nichts eingetragen.</li></ol>
   <button class="more" id="more" hidden>Mehr anzeigen</button>
   <p class="note">Mit 👏 gibst du anderen ein High-Five für ihre Kilometer. Bei deinen eigenen Einträgen kannst du mit ✎ bearbeiten und mit ✕ löschen.</p>
-  <h3 style="margin-top:22px">Wertung</h3>
+  <details class="wdet"><summary>⚖️ Wie wird gezählt?</summary>
   <p class="note" id="fxTxt" style="font-size:14px"></p>
   <div class="factor" id="fxEdit" hidden>
    <label for="fxJog" style="margin:0;color:var(--ink)">1 km Joggen zählt</label>
@@ -823,7 +827,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
    <input type="number" id="fxSwim" min="0.1" max="10" step="0.1" inputmode="decimal">
    <span>Punkte</span>
    <button type="button" id="fxSave">Übernehmen</button>
-  </div>
+  </div></details>
  </section>
 </main>
 <script>
@@ -1337,7 +1341,8 @@ function render(){
 
  // Abzeichen
  const list=Object.values(ppl);
- $('badges').innerHTML=BADGES.map((b,j)=>{const got=list.filter(b.t).map(p=>esc(p.who));return `<div class="bd${got.length?'':' no'}">${medal(got.length?b.c:'#94a3b8',b.e||j+1)}<b>${b.n}</b><span>${b.d}</span><div class="got">${got.length?got.join(', '):'Noch niemand'}</div></div>`}).join('');
+ const bOrd=BADGES.map((b,j)=>[b,j,list.filter(b.t).map(p=>esc(p.who))]).sort((x,y)=>(y[2].length>0)-(x[2].length>0)||x[1]-y[1]);
+ $('badges').classList.toggle('ball',!!window.__ball);$('badges').innerHTML=bOrd.map(([b,j,got])=>{return `<div class="bd${got.length?'':' no'}">${medal(got.length?b.c:'#94a3b8',b.e||j+1)}<b>${b.n}</b><span>${b.d}</span><div class="got" title="${got.join(', ')}">${got.length?(got.length>3?got.slice(0,2).join(', ')+' +'+(got.length-2):got.join(', ')):'Noch niemand'}</div></div>`}).join('')+`<button type="button" class="more ballb" data-ball>${window.__ball?'Weniger zeigen':`Alle ${BADGES.length} Abzeichen zeigen`}</button>`;
 
  // Log
  const sorted=[...entries].sort((a,b)=>b.day.localeCompare(a.day)||(b.at||0)-(a.at||0));
@@ -2179,6 +2184,7 @@ $('hlpBtn').onclick=()=>{const f=FX,S=(t,b,o)=>`<details${o?' open':''}><summary
  ${S('🗳️ Nach Rom',`<p>Wenn die oder der Erste nur noch 150 km vor Rom ist, stimmt ihr ab, wohin es danach weitergeht.</p>`)}
  ${S('📲 Tipps',`<ul><li>Als App auf den Startbildschirm legen, dann startet sie ohne Browser-Leiste.</li><li>⏰ Unter dem Eintragen-Formular kannst du dir eine tägliche Erinnerung in den Kalender legen.</li><li>✎ Eigene Einträge kannst du in der Liste bearbeiten.</li><li>Tipp auf eine Person zeigt ihre Statistik und den Vergleich mit dir.</li></ul>`)}
  <button class="go" data-close>Alles klar!</button></div>`,'wide')};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-ball]'))return;window.__ball=!window.__ball;render()});
 // ===== Zufalls-Outfit aus eigenen Sachen =====
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rnd]'))return;const k=myKey();if(!k)return;const w=wallet(k),pick=a=>a[Math.floor(Math.random()*a.length)];
  const eq={};for(const c of ['shirt','pants','shoes','hat','hair','haircol','face','extra']){const L=ITEMS.filter(i=>i.cat===c&&(w.owned.has(i.id)||(!i.p&&reqOk(i.req,w))));if(L.length)eq[c]=pick(L).id}
