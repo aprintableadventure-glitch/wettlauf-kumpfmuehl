@@ -627,7 +627,8 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
 .hwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:center;position:relative;z-index:1}
 @media(max-width:760px){.hwrap{grid-template-columns:minmax(0,1fr)}.hero{order:-1}}
 .hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:24px;background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.32);backdrop-filter:blur(6px);overflow:hidden;box-shadow:0 12px 30px rgb(0 0 0/.18);animation:up .7s both}
-.htxt{position:relative}.htxt h1{padding-right:44px}.sndb{position:absolute;top:0;right:0;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(255 255 255/.2);backdrop-filter:blur(4px);font-size:18px;cursor:pointer;line-height:1}
+.htxt{position:relative}.htxt h1{padding-right:88px}.sndb.hlpb{right:44px}
+.hlp{padding:22px 20px 16px}.hlp h2{margin:0 0 4px;padding-right:36px;font-size:22px}.hlp h2::after{display:none}.hlp details{border-radius:14px;background:color-mix(in srgb,var(--c-bl,#3b82f6) 7%,var(--card));margin:8px 0;padding:10px 12px}.hlp summary{font-weight:800;cursor:pointer}.hlp details p,.hlp details li{font-size:14px;line-height:1.45;color:var(--ink)}.hlp ul{padding-left:18px;margin:6px 0}.sndb{position:absolute;top:0;right:0;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(255 255 255/.2);backdrop-filter:blur(4px);font-size:18px;cursor:pointer;line-height:1}
 .sndb:active{transform:scale(.9)}
 .hero .hroom{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .hero{isolation:isolate;align-items:stretch;padding:0 12px 0 0;min-height:250px;grid-template-columns:var(--fw,180px) minmax(0,1fr);gap:8px}
@@ -668,7 +669,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
 <body>
 <header>
  <div class="wrap hwrap"><div class="htxt">
-  <button type="button" class="sndb" id="sndBtn" aria-pressed="true" title="Töne an/aus">🔊</button>
+  <button type="button" class="sndb" id="sndBtn" aria-pressed="true" title="Töne an/aus">🔊</button><button type="button" class="sndb hlpb" id="hlpBtn" title="So funktioniert's" aria-label="Hilfe">❓</button>
   <h1><span>Wettlauf Kumpfmühl</span><span class="runner" aria-hidden="true">🏃</span></h1>
   <p>Walking Pad, Joggen, Rudern, Radeln und Schwimmen unter Freunden. Kilometer eintragen, jeder auf eigenem Weg nach Rom, und wer holt sich diese Woche die Krone?</p>
   <div class="stats" id="stats"><div><b>–</b><span>km gesamt</span></div></div>
@@ -2166,6 +2167,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-remt]');if
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wettlauf Kumpfmuehl//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:wettlauf-'+Date.now().toString(36)+'@kumpfmuehl','DTSTAMP:'+d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Berlin:'+ds+'T'+t+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:🏃 Kilometer eintragen'+(nm?' ('+nm.replace(/[,;\\]/g,' ')+')':''),'DESCRIPTION:Schon bewegt heute? Kurz eintragen und die Serie halten.\\n'+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Kilometer eintragen','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='wettlauf-erinnerung.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
  e.target.closest('dialog')?.close();toast('⏰ Jetzt im Kalender bestätigen')});
+// ===== Hilfe: alle Regeln auf einen Blick =====
+$('hlpBtn').onclick=()=>{const f=FX,S=(t,b,o)=>`<details${o?' open':''}><summary>${t}</summary>${b}</details>`;
+ modal(`<div class="hlp"><h2>❓ So funktioniert's</h2><p class="note">Alles Wichtige zum Wettlauf in Kürze.</p>
+ ${S('🏃 Punkte und Kilometer',`<p>Jeder Kilometer zählt, je nach Sport unterschiedlich viel:</p><ul>${SPORTS.map(x=>`<li>${SPI[x]} ${SP[x]}: ${fmt(f[x]??1)} Punkt${(f[x]??1)===1?'':'e'} pro km</li>`).join('')}</ul><p>Mit deinen Punkten läufst du auf der Karte Richtung Rom (${fmt(GOAL)} km).</p>`,1)}
+ ${S('🪙 Münzen verdienen',`<ul><li>1 Münze pro Punkt</li><li>${START_C} Münzen Startgeschenk zum ersten Eintrag</li><li>50 für den Wochensieg, 25 für die größte Steigerung</li><li>Tages- und Wochenaufgaben, Album-Quiz (je ${QUIZ_C}), Programme (bis 150)</li><li>Team-Woche (${TEAM_C} pro Kopf), Boss besiegen (${BOSS_COINS}), Glücksrad, Duelle</li></ul><p>Ausgeben kannst du sie im Shop für Kleidung, Haustiere und Raum-Deko.</p>`)}
+ ${S('🎯 Aufgaben und Programme',`<p>Jeden Tag gibt es drei kleine Aufgaben, jede Woche drei größere. Schaffst du alle drei, gibt es einen Bonus. Programme laufen über Tage oder Wochen, zum Beispiel die Marathon-Woche.</p>`)}
+ ${S('👾 Boss, 🎡 Glücksrad, ⚔️ Duelle',`<p>Jeden Monat kommt ein Boss, den ihr gemeinsam mit euren Punkten besiegt. Ab ${SPIN_KM} km an einem Tag darfst du einmal am Glücksrad drehen. Bei Duellen setzt ihr Münzen (${STAKE_MIN} bis ${STAKE_MAX}), wer in der Woche mehr schafft, gewinnt.</p>`)}
+ ${S('🤝 Team-Woche',`<p>Jeden Montag werden alle, die schon Kilometer haben, in zwei ausgeglichene Teams gelost. Es zählt der Punkte-Schnitt pro Kopf.</p>`)}
+ ${S('🐹 Haustiere und Raum',`<p>Haustiere wachsen mit deinen Kilometern in 5 Stufen und freuen sich, wenn du aktiv bist. Deinen Raum kannst du mit Boden- und Wand-Deko einrichten. An Feiertagen gibt es exklusive Teile.</p>`)}
+ ${S('🗳️ Nach Rom',`<p>Wenn die oder der Erste nur noch 150 km vor Rom ist, stimmt ihr ab, wohin es danach weitergeht.</p>`)}
+ ${S('📲 Tipps',`<ul><li>Als App auf den Startbildschirm legen, dann startet sie ohne Browser-Leiste.</li><li>⏰ Unter dem Eintragen-Formular kannst du dir eine tägliche Erinnerung in den Kalender legen.</li><li>✎ Eigene Einträge kannst du in der Liste bearbeiten.</li><li>Tipp auf eine Person zeigt ihre Statistik und den Vergleich mit dir.</li></ul>`)}
+ <button class="go" data-close>Alles klar!</button></div>`,'wide')};
 // ===== Zufalls-Outfit aus eigenen Sachen =====
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rnd]'))return;const k=myKey();if(!k)return;const w=wallet(k),pick=a=>a[Math.floor(Math.random()*a.length)];
  const eq={};for(const c of ['shirt','pants','shoes','hat','hair','haircol','face','extra']){const L=ITEMS.filter(i=>i.cat===c&&(w.owned.has(i.id)||(!i.p&&reqOk(i.req,w))));if(L.length)eq[c]=pick(L).id}
