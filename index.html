@@ -478,6 +478,7 @@ h2 .em{border-radius:14px 11px 15px 12px;box-shadow:inset 0 -3px 0 color-mix(in 
 .h2b{display:flex;justify-content:center;height:10px}.h2b i{display:block;height:100%;background:#22c55e;border-radius:99px 0 0 99px;margin-left:auto}.h2b i.o{background:#8b5cf6;border-radius:0 99px 99px 0;margin-left:0;margin-right:auto}.h2d{margin:0;text-align:center}
 .rnd{display:block;margin:6px auto 10px}.spin1{animation:spin1 .6s ease}@keyframes spin1{50%{transform:rotateY(180deg) scale(.9)}}
 .wdet{margin-top:20px;border-radius:14px;background:color-mix(in srgb,var(--c-bl,#3b82f6) 6%,var(--card));padding:10px 14px}.wdet summary{font-weight:800;cursor:pointer}
+.sprog{display:flex;overflow:hidden}.sprog i{flex:none;border-radius:0}.sprog i:first-child{border-radius:99px 0 0 99px}.sprog i:last-child{border-radius:0 99px 99px 0}.sprog i:only-child{border-radius:99px}.mkey{margin-top:4px}
 .plt{margin:26px 0 4px;font-size:20px}#plans>.note{margin:0 0 12px}
 .plact{padding:14px;border-radius:20px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c-go,#22c55e) 18%,var(--card)),color-mix(in srgb,var(--c-bl,#3b82f6) 14%,var(--card)));border:2px solid color-mix(in srgb,var(--c-go,#22c55e) 45%,transparent)}
 .plh{display:flex;align-items:center;gap:10px}.plh>span:first-child{font-size:34px}.plh div{flex:1;min-width:0}.plh small{display:block;color:var(--mute);font-weight:700;font-size:12px}.plh b{font-size:18px}.plc{font-weight:800;display:flex;align-items:center;gap:4px}.plc svg{width:18px;height:18px}
@@ -756,7 +757,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
    <div class="mapbox"><svg id="map" viewBox="0 0 300 440" role="img" aria-label="Zoombare Karte der Strecke von Regensburg-Kumpfmühl nach Rom mit der Position jeder Person"></svg><div class="mctl"><button type="button" id="zIn" aria-label="Hineinzoomen" title="Hineinzoomen">+</button><button type="button" id="zOut" aria-label="Herauszoomen" title="Herauszoomen">−</button><button type="button" id="zAll" aria-label="Ganze Strecke zeigen" title="Ganze Strecke">⤢</button><button type="button" id="zMe" aria-label="Zu mir springen" title="Zu mir" hidden>📍</button></div><div class="mhint" id="mHint">Mit + oder Doppelklick zoomen</div><div class="mzl" id="zLvl" hidden></div></div>
    <div>
     <ol id="racers"></ol>
-    <p class="note">Rund 1.110 km über München, Brenner, Verona und Florenz. Reinzoomen zeigt rund 40 Zwischenorte, ein Tipp auf eine Person zeigt sie auf der Karte.</p>
+    <p class="note">Rund 1.110 km über München, Brenner, Verona und Florenz. Reinzoomen zeigt rund 40 Zwischenorte, ein Tipp auf eine Person zeigt sie auf der Karte. Die Strecke ist in der Farbe der Sportart gefärbt, mit der sie geschafft wurde:</p><div class="key mkey"><span><i style="background:var(--run)"></i>Walking Pad</span><span><i style="background:var(--jog)"></i>Joggen</span><span><i style="background:var(--row)"></i>Rudern</span><span><i style="background:var(--bike)"></i>Fahrrad</span><span><i style="background:var(--swim)"></i>Schwimmen</span></div>
    </div>
   </div>
  </section>
@@ -1191,6 +1192,10 @@ $('map').innerHTML=baseMap();
 setTimeout(()=>{$('mHint').style.opacity=0},9000);
 const Z={z:1,cx:150,cy:220,max:8};
 let mapRacers=[],mapAnimOk=true;
+// zurückgelegte Strecke nach Sportart aufteilen: [[von, bis, sport], ...] in Punkten entlang der Strecke
+function sportSegs(k,end){const L=[...(GS.ppl?.[k]?.list||[])].sort((a,b)=>a.day.localeCompare(b.day)||(a.at||0)-(b.at||0)),out=[];let c=0;
+ for(const e of L){if(c>=end)break;const n=Math.min(end,c+pts(e));if(n>c){const last=out[out.length-1];if(last&&last[2]===e.sport)last[1]=n;else out.push([c,n,e.sport])}c=n}return out}
+function segPts(a,b){const A=posAt(a),B=posAt(b);return [A.pos,...RP.slice(A.idx+1,B.idx+1),B.pos]}
 function vbox(){Z.z=Math.max(1,Math.min(Z.max,Z.z||1));const w=300/Z.z,h=440/Z.z;Z.cx=Math.min(300-w/2,Math.max(w/2,Z.cx));Z.cy=Math.min(440-h/2,Math.max(h/2,Z.cy));return [Z.cx-w/2,Z.cy-h/2,w,h]}
 let lastDrawZ=1;
 function applyZ(){const v=vbox();$('map').setAttribute('viewBox',v.map(f1).join(' '));$('map').classList.toggle('zoomed',Z.z>1.02);
@@ -1198,7 +1203,10 @@ function applyZ(){const v=vbox();$('map').setAttribute('viewBox',v.map(f1).join(
 function drawDyn(anim){
  const k=1/Z.z,z=Z.z,t=v=>f1(v*k);
  const line=(l,dx=0)=>l.map(p=>f1(p[0]+dx*k)+','+f1(p[1])).join(' ');
- const trails=mapRacers.map(r=>{const l=r.w.lap?RP:[...RP.slice(0,r.w.r.idx+1),r.w.r.pos];return `<polyline points="${line(l,r.dx)}" fill="none" stroke="${r.c}" stroke-width="${t(3.6)}" stroke-linecap="round" stroke-linejoin="round" opacity=".92"${anim&&mapAnimOk?' class="trail" pathLength="1"':''}/>`}).join('');
+ const trails=mapRacers.map(r=>{const l=r.w.lap?RP:[...RP.slice(0,r.w.r.idx+1),r.w.r.pos],end=r.w.lap?GOAL:r.w.inLap,cl=anim&&mapAnimOk?' class="trail" pathLength="1"':'';
+  // Abschnitte in der Farbe der Sportart, in der Reihenfolge der Einträge; darunter ein Rand in der Farbe der Person
+  const segs=sportSegs(r.k,end).map(([a,b,sp])=>`<polyline points="${line(segPts(a,b),r.dx)}" fill="none" stroke="${SPC[sp]}" stroke-width="${t(3)}" stroke-linecap="round" stroke-linejoin="round"${cl}/>`).join('');
+  return `<polyline points="${line(l,r.dx)}" fill="none" stroke="${r.c}" stroke-width="${t(5.4)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"${cl}/>${segs}`}).join('');
  const minor=ROUTE.map((s,j)=>[s,RP[j],j]).filter(([s])=>s[4]===3?z>=3.2:s[4]===2?z>=1.8:false).map(([s,[x,y],j])=>{const left=j%2;return `<g><title>${s[0]} · km ${s[1]}</title><circle cx="${f1(x)}" cy="${f1(y)}" r="${t(2.4)}" fill="var(--card)" stroke="var(--mute)" stroke-width="${t(1.2)}"/><text x="${f1(left?x-6*k:x+6*k)}" y="${f1(y+3.5*k)}" font-size="${t(s[4]===2?10.5:9.5)}" font-weight="500" fill="var(--ink)" stroke="var(--card)" stroke-width="${t(2.6)}" paint-order="stroke" stroke-linejoin="round" text-anchor="${left?'end':'start'}">${s[0]}${z>=4.5?` <tspan fill="var(--mute)" font-size="${t(8)}">km ${s[1]}</tspan>`:''}</text></g>`}).join('');
  const main=STOPS.map((s,j)=>{const [x,y]=P(s),left=[0,1,3,5,7,9].includes(j),end=j===0||j===STOPS.length-1;return `<g><title>${s[0]} · km ${s[1]}</title><circle cx="${f1(x)}" cy="${f1(y)}" r="${t(end?6:4.5)}" fill="${end?'#ff5a36':'var(--card)'}" stroke="${end?'#fff':'var(--ink)'}" stroke-width="${t(1.8)}"/><text x="${f1(left?x-9*k:x+9*k)}" y="${f1(y+4.5*k)}" font-size="${t(13)}" font-weight="${end?800:700}" fill="var(--ink)" stroke="var(--card)" stroke-width="${t(3.2)}" paint-order="stroke" stroke-linejoin="round" text-anchor="${left?'end':'start'}">${left?`${s[0]} ${ICON[s[0]]||''}`:`${ICON[s[0]]||''} ${s[0]}`}</text></g>`}).join('');
  const [rx,ry]=RP.at(-1);
@@ -1325,7 +1333,7 @@ function render(){
   const pr=x?(x.leg?x.done/x.leg.len:1):w.inLap/GOAL;
   const t0=ymd(new Date()),rate=(ppl[r.k]?.list||[]).filter(e=>e.day>addD(t0,-28)&&e.day<=t0).reduce((s2,e)=>s2+pts(e),0)/28,rest=x?(x.leg?x.left:0):GOAL-w.inLap,dest=x?x.leg?.to:'Rom';
   const eta=rate>0&&rest>0&&dest?(()=>{const n=Math.ceil(rest/rate),d=dOf(addD(t0,n));return n>730?'':`<small class="eta">🔮 ${r.k===myKey()?'Bei deinem Tempo bist du':'Bei diesem Tempo ist '+esc(r.who)} ${n<=1?'morgen':n<=6?'in '+n+' Tagen':'am '+d.toLocaleDateString('de-DE',{day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})} in ${esc(dest)}</small>`})():'';
-  return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${headAv(r.k,40)}<div><b>${esc(r.who)}</b><span>${where}</span>${eta}<div class="prog"><i style="width:${pr*100}%;background:${r.c}"></i></div></div><span class="km">${fmt(x?r.v:w.inLap)}<small> km${x?' gesamt':''}</small></span></li>`}).join('')
+  return `<li class="rc" style="--i:${j}" data-k="${esc(r.k)}" title="Auf der Karte zeigen"><span class="rpos" style="background:${r.c}">${j+1}</span>${headAv(r.k,40)}<div><b>${esc(r.who)}</b><span>${where}</span>${eta}<div class="prog sprog">${x?`<i style="width:${pr*100}%;background:${r.c}"></i>`:sportSegs(r.k,w.inLap).map(([a,b,sp])=>`<i style="width:${((b-a)/GOAL*100).toFixed(2)}%;background:${SPC[sp]}"></i>`).join('')}</div></div><span class="km">${fmt(x?r.v:w.inLap)}<small> km${x?' gesamt':''}</small></span></li>`}).join('')
   :'<li class="empty">Noch ist niemand losgelaufen. Mit dem ersten Eintrag erscheinst du auf der Karte.</li>');
 
  // Woche
