@@ -756,7 +756,7 @@ select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border
    <div class="mapbox"><svg id="map" viewBox="0 0 300 440" role="img" aria-label="Zoombare Karte der Strecke von Regensburg-Kumpfmühl nach Rom mit der Position jeder Person"></svg><div class="mctl"><button type="button" id="zIn" aria-label="Hineinzoomen" title="Hineinzoomen">+</button><button type="button" id="zOut" aria-label="Herauszoomen" title="Herauszoomen">−</button><button type="button" id="zAll" aria-label="Ganze Strecke zeigen" title="Ganze Strecke">⤢</button><button type="button" id="zMe" aria-label="Zu mir springen" title="Zu mir" hidden>📍</button></div><div class="mhint" id="mHint">Mit + oder Doppelklick zoomen</div><div class="mzl" id="zLvl" hidden></div></div>
    <div>
     <ol id="racers"></ol>
-    <p class="note">Strecke ca. 1.110 km über München, Kufstein, Brenner, Verona, Bologna, Florenz und die Via Cassia. Karte vereinfacht, beim Reinzoomen erscheinen rund 40 Zwischenorte. Tipp auf eine Person zeigt sie auf der Karte. Jeder läuft seine eigene Strecke mit seinen Punkten. Wohin es nach Rom weitergeht, entscheidet ihr in der Abstimmung.</p>
+    <p class="note">Rund 1.110 km über München, Brenner, Verona und Florenz. Reinzoomen zeigt rund 40 Zwischenorte, ein Tipp auf eine Person zeigt sie auf der Karte.</p>
    </div>
   </div>
  </section>
@@ -1614,7 +1614,7 @@ const cardHtml=(c,ok,v,i=0)=>{const [n,km,em,r,fact]=c,[rn,rc]=REG[r];
  :`<div class="card lock${c===NEXTC?' next':''}" style="--rc:${rc};--i:${i}"><span class="in"><span class="fr"><span class="q">?</span><span class="cn"><b>${esc(n)}</b><small>noch ${fmt(Math.max(.1,km-v))} km</small></span></span></span></div>`};
 function renderAlbum(){
  const k=myKey(),ppl=GS.ppl;
- if(!k||!ppl[k]){setH('album',`<p class="empty">${k?'Mit deinem ersten Eintrag startet dein Album in Kumpfmühl.':'Trag oben deinen Namen ein, dann siehst du hier dein Album.'}</p>`);return}
+ if(!k||!ppl[k]){setH('album',`<p class="empty">${k?`Mit deinem ersten Eintrag startet dein Album in Kumpfmühl. ${CARDS.length} Karten warten auf dich:`:'Trag oben deinen Namen ein, dann siehst du hier dein Album.'}</p>${k?`<div class="cards">${CARDS.slice(0,6).map((c,i)=>cardHtml(c,false,0,i)).join('')}</div>`:''}`);return}
  const {v,got}=album(k),gs=new Set(got);NEXTC=CARDS.find(c=>!gs.has(c));
  const others=Object.keys(ppl).filter(x=>x!==k).map(x=>[x,album(x).got.length]).sort((a,b)=>b[1]-a[1]);
  setH('album',`<div class="ahead"><div><b>${got.length}</b> von ${CARDS.length} Karten gesammelt</div><div class="aprog"><i style="width:${got.length/CARDS.length*100}%"></i></div><div class="aoth">${others.map(([x,n])=>`<span>${headAv(x,22)}${esc(ppl[x].who)} ${n}</span>`).join('')}</div></div><div class="cards">${CARDS.map((c,i)=>cardHtml(c,gs.has(c),v,i)).join('')}</div><p class="note">Tipp auf eine Karte dreht sie um. Neue Karten gibt es, sobald deine eigenen Punkte-km den Ort erreichen.</p>`);
@@ -1878,7 +1878,7 @@ function renderVote(){
   h+=`<div class="vopts">${o.rows.map((r,i)=>{const d=r.c.d,me=mine===r,lead=r.ks.length&&r===o.best;
    return `<button type="button" class="vopt${me?' mine':''}${lead?' lead':''}" style="--i:${i};--vc:${cols[i]}" data-vote="${esc(d[0])}"${can?'':' disabled'} aria-pressed="${me}">${me?'<span class="vme">Deine Stimme</span>':''}<span class="vem" aria-hidden="true">${d[3]}</span><h4>${esc(d[0])}</h4><span class="vtag">${r.c.tag}</span><span class="vkm">ca. ${fmt(r.c.km)} km</span><p>${esc(d[4])}</p><div class="vbar"><i style="width:${r.ks.length/max*100}%"></i></div><div class="vwho">${r.ks.length?r.ks.map(x=>headAv(x,26)).join(''):'Noch keine Stimme'}</div></button>`}).join('')}</div>`;
  }
- h+=`<p class="note">Die Abstimmung startet, wenn die oder der Erste nur noch ${VOTE_LEAD} km vor dem aktuellen Ziel ist, und endet, wenn sie oder er ankommt (frühestens nach 3 Tagen). Es gewinnt das Ziel mit den meisten Stimmen, ohne Stimmen das nächstgelegene. Jede und jeder läuft danach auf der eigenen Strecke weiter, Kilometer über das Ziel hinaus werden mitgenommen. Deine Stimme kannst du ändern, solange die Abstimmung läuft.</p>`;
+ h+=`<details class="wdet"><summary>Wie läuft die Abstimmung?</summary><p class="note">Die Abstimmung startet, wenn die oder der Erste nur noch ${VOTE_LEAD} km vor dem aktuellen Ziel ist, und endet, wenn sie oder er ankommt (frühestens nach 3 Tagen). Es gewinnt das Ziel mit den meisten Stimmen, ohne Stimmen das nächstgelegene. Jede und jeder läuft danach auf der eigenen Strecke weiter, Kilometer über das Ziel hinaus werden mitgenommen. Deine Stimme kannst du ändern, solange die Abstimmung läuft.</p></details>`;
  if(V.hist.length)h+=`<ul class="vhist">${[...V.hist].reverse().map(x=>`<li>🏁 <b>Etappe ${x.n+1}:</b> ${esc(x.from)} → ${x.win[3]} ${esc(x.win[0])}, ${fmt(x.t.best.c.km)} km · ${x.t.total?`${x.t.best.ks.length} von ${x.t.total} Stimmen`:'niemand hat abgestimmt, also das nächste Ziel'}</li>`).join('')}</ul>`;
  setH('vote',h);
 }
